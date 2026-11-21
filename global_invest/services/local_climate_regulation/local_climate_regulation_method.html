@@ -4173,6 +4173,10 @@ window.Quarto = {
  <span class="dropdown-text">Publications</span></a>
   </li>  
         <li>
+    <a class="dropdown-item" href="../../../research/presentations.html">
+ <span class="dropdown-text">Presentations</span></a>
+  </li>  
+        <li>
     <a class="dropdown-item" href="../../../books/index.html">
  <span class="dropdown-text">Books</span></a>
   </li>  
@@ -4223,7 +4227,7 @@ window.Quarto = {
  <span class="dropdown-text">SEALS</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../../../global_invest/index.html">
+    <a class="dropdown-item" href="../../../global_invest/index.qmd">
  <span class="dropdown-text">Global InVEST</span></a>
   </li>  
     </ul>
@@ -4320,10 +4324,12 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#quantity" id="toc-quantity" class="nav-link active" data-scroll-target="#quantity">Quantity</a></li>
+  <li><a href="#sources" id="toc-sources" class="nav-link active" data-scroll-target="#sources">Sources</a></li>
+  <li><a href="#quantity" id="toc-quantity" class="nav-link" data-scroll-target="#quantity">Quantity</a></li>
   <li><a href="#price" id="toc-price" class="nav-link" data-scroll-target="#price">Price</a></li>
   <li><a href="#valuation" id="toc-valuation" class="nav-link" data-scroll-target="#valuation">Valuation</a></li>
   <li><a href="#what-the-library-reports" id="toc-what-the-library-reports" class="nav-link" data-scroll-target="#what-the-library-reports">What the library reports</a></li>
+  <li><a href="#coverage" id="toc-coverage" class="nav-link" data-scroll-target="#coverage">Coverage</a></li>
   <li><a href="#inputs" id="toc-inputs" class="nav-link" data-scroll-target="#inputs">Inputs</a></li>
   <li><a href="#output" id="toc-output" class="nav-link" data-scroll-target="#output">Output</a></li>
   <li><a href="#method-constants" id="toc-method-constants" class="nav-link" data-scroll-target="#method-constants">Method constants</a></li>
@@ -4354,58 +4360,78 @@ window.Quarto = {
 </header>
 
 
-<p>Local climate regulation is urban cooling. Vegetation lowers city temperatures, buildings spend less electricity on air conditioning, and the account values that saved electricity. The base year is 2019 and the price convention recorded in <code>es_config.csv</code> is <code>avoided energy cost</code>.</p>
+<p>Local climate regulation is urban cooling. Vegetation lowers city temperatures, buildings spend less electricity on air conditioning, and the account values that saved electricity. The base year is 2019 and the price convention recorded in <code>es_config.csv</code> is <code>avoided energy cost</code>. The account follows Libby Kula’s approach, adopted by Chiara on 29 October 2026 in place of the CAS method.</p>
+<section id="sources" class="level2">
+<h2 class="anchored" data-anchor-id="sources">Sources</h2>
+<ul>
+<li>Method: <code>Local_Climate_Regulation.docx</code> in the shared folder of current write-ups (Libby Kula, Liaila Tajibaeva, Haku Bo, Nfamara K Dampha), version of 30 October 2026, 19:02 UTC, with no tracked changes or comments. It replaces the appendix of 21 October 2026.</li>
+<li>Additional documentation: <code>Local_Climate_Regulation_Additional_documentation_10_7_26</code>, version of 30 October 2026, 19:00 UTC: the countries missing or zero and a country results table.</li>
+<li>Code: <code>libby-07/urban-cooling</code>, main <code>362f177</code> (31 October 2025), the registered repository.</li>
+<li>Result: <code>local_climate_regulation_gep.csv</code> of 13 July 2026, the code register’s results file. The staged copy is byte-identical to it (sha256 <code>8c92bd10...f9ac</code>).</li>
+</ul>
+</section>
 <section id="quantity" class="level2">
 <h2 class="anchored" data-anchor-id="quantity">Quantity</h2>
-<p>InVEST urban cooling gives each city-month a vegetation cooling effect, which the calculation converts into an electricity difference in kilowatt-hours, the <code>kwh_diff</code> column of the committed city-month files.</p>
-<p>The cooling-degree measure behind that conversion is <code>temp_degc_to_cdd_smooth</code>, v04’s smoothed exceedance. Below the base minus the window it returns zero, above the base plus the window it is linear in temperature, and across the window it follows <code>smoothstep01</code>, the cubic <span class="math inline">\(t^2(3-2t)\)</span> on [0, 1].</p>
+<p>The write-up covers about 46,000 of the 123,034 urban areas in the Global Urban Polygons and Points Dataset, those large enough for the 1 km air-temperature input (GSHTD monthly means). For each urban area and month, the hottest pixel stands for the temperature without nature, and the cooling of each pixel is the difference from it, with a 70°F threshold. The write-up then describes the savings per 100 m pixel, referring to Urban InVEST cooling results, and per 1 km pixel resampled to the population grid. Which resolution the delivered values come from is not established.</p>
+<p>The cooling is converted into fewer cooling degree-days and then into electricity saved per person. The write-up derives the electricity per degree-day from a regression across countries, while the delivered final applies each country’s own cooling consumption per degree-day (below).</p>
 </section>
 <section id="price" class="level2">
 <h2 class="anchored" data-anchor-id="price">Price</h2>
-<p>The national electricity price in USD per kilowatt-hour, the <code>price_usd_per_kwh</code> column.</p>
+<p>The World Bank (2020) electricity price for each country, in 2019 US dollars per kilowatt-hour.</p>
 </section>
 <section id="valuation" class="level2">
 <h2 class="anchored" data-anchor-id="valuation">Valuation</h2>
+<p>Savings are the electricity saved per person times population times the national price, summed over the pixels of each urban area and then over the urban areas of a country. In the city-month files the identity is</p>
 <p><span class="math display">\[
 \text{total\_savings\_usd} = \text{kwh\_diff} \times \text{price\_usd\_per\_kwh}
 \]</span></p>
-<p><code>city_savings_identity</code> recomputes that product at rtol 1e-6 and raises if it breaks. Summing cities to countries gives the December 2025 version of the accounting table.</p>
-<p>The current final applies v04’s correction, written explicitly in that version’s code and ported verbatim in <code>apply_country_marginal_consumption</code>. It divides out the old global marginal-consumption slope embedded in the v02 values and multiplies by each country’s own consumption per cooling-degree-day, which is cooling energy per capita over the IEA-CMCC 2019 humid-CDD total.</p>
+<p>and <code>city_savings_identity</code> recomputes it at rtol 1e-6 and raises if it breaks.</p>
+<p>The December 2025 version of the results is exactly the sum of those city files. They carry a single global slope of electricity per degree-day. The delivered final of 13 July 2026 divides that slope out and applies each country’s own cooling consumption per degree-day:</p>
 <p><span class="math display">\[
-\text{corrected} = \frac{\text{value}}{\text{URBAN\_COOLING\_OLD\_GLOBAL\_MC}} \times \text{consumption per CDD}
+\text{final} = \frac{\text{December 2025 value}}{\text{URBAN\_COOLING\_OLD\_GLOBAL\_MC}} \times \text{consumption per degree-day}
 \]</span></p>
+<p><code>apply_country_marginal_consumption</code> holds that step. The registered code applies it only to an older 55-country table, and the code and inputs that produced the final are not yet in hand.</p>
 </section>
 <section id="what-the-library-reports" class="level2">
 <h2 class="anchored" data-anchor-id="what-the-library-reports">What the library reports</h2>
-<p><code>gep_calculation</code> reads the committed final table, parses its dollar-formatted string column through <code>parse_dollar_column</code>, and joins it onto the r250 country list by label.</p>
-<p>Three things verify against staged data. The kilowatt-hour times price identity is exact. The merged-sum identity against the December 2025 version is exact on every country tested. The current final’s parse and totals check out.</p>
+<p><code>gep_calculation</code> imports Libby Kula’s delivered final, parses its dollar-formatted column through <code>parse_dollar_column</code>, and joins it onto the account’s 250 countries by label. The final is imported, not recomputed. Two comparison columns sit beside it: the December 2025 city sums (<code>local_climate_regulation_gep_city_sum_lineage</code>) and the CAS 2019 results (<code>local_climate_regulation_gep_cas</code>), which the code register names as the cross-check.</p>
+</section>
+<section id="coverage" class="level2">
+<h2 class="anchored" data-anchor-id="coverage">Coverage</h2>
+<p>The published table is one row for each of the account’s 250 countries, base year 2019, in constant 2019 USD, and it is the delivered final as imported: 174 countries carry a value, none is zero, and 76 are missing. The delivered total is $14,188,882,295.</p>
+<p>The 30 October additional documentation accounts for the 76 differently. It values five of them, Côte d’Ivoire $49,400, Eritrea $2,953.04, São Tomé and Príncipe $114, South Sudan $1,455 and Yemen $561 ($54,483.04 in all), and its country table otherwise equals the final in the 174 countries both value (joined on country keys). It lists 26 as true zeros: Iceland, below the threshold in every month, and 25 places without an urban area in its source, 24 of which it also lists as lacking price or consumption data. The other 45 it lists as missing price, consumption or temperature data, or as unsure. The library keeps the final as delivered, so these five values and 26 zeros are not in the account.</p>
 </section>
 <section id="inputs" class="level2">
 <h2 class="anchored" data-anchor-id="inputs">Inputs</h2>
 <p>From <code>es_parameters.csv</code>, scoped to the <code>local_climate_regulation</code> service:</p>
 <ul>
-<li><code>local_climate_regulation_final_path</code>, the committed final accounting table.</li>
+<li><code>local_climate_regulation_final_path</code>, Libby Kula’s delivered final, the reported value.</li>
+<li><code>local_climate_regulation_city_savings_path</code>, the December 2025 city-month files.</li>
+<li><code>local_climate_regulation_cas_results_path</code>, the CAS 2019 country results, for comparison only.</li>
 </ul>
 </section>
 <section id="output" class="level2">
 <h2 class="anchored" data-anchor-id="output">Output</h2>
-<p><code>gep_calculation</code> writes <code>gep_by_country_base_year.csv</code> into its own task directory, holding the r250 identifiers and attributes, <code>year</code>, and <code>local_climate_regulation_gep</code>.</p>
+<p><code>gep_calculation</code> writes <code>gep_by_country_base_year.csv</code> into its own task directory, holding the r250 identifiers and attributes, <code>year</code>, <code>local_climate_regulation_gep</code> and the two comparison columns.</p>
 </section>
 <section id="method-constants" class="level2">
 <h2 class="anchored" data-anchor-id="method-constants">Method constants</h2>
 <ul>
-<li><code>URBAN_COOLING_OLD_GLOBAL_MC = 1.71737465916468</code>, the old global marginal-consumption slope that v04 divides out.</li>
-<li><code>URBAN_COOLING_CDD_BASE_C = 18.0</code>, the humid cooling-degree-day base the calculation uses (CDDhum18).</li>
-<li><code>URBAN_COOLING_SMOOTH_WINDOW_C = 1.0</code>, the width of the smoothing window either side of the base.</li>
+<li><code>URBAN_COOLING_OLD_GLOBAL_MC = 1.71737465916468</code>, the global slope the final divides out.</li>
+<li><code>URBAN_COOLING_CDD_BASE_C = 18.0</code> and <code>URBAN_COOLING_SMOOTH_WINDOW_C = 1.0</code>, used by the helper <code>temp_degc_to_cdd_smooth</code>. That helper is not the authors’ degree-day curve, which in their code is a Fahrenheit polynomial switching at 70°F, the threshold the 30 October write-up states. It does not enter the reported value.</li>
 </ul>
 </section>
 <section id="taken-as-given" class="level2">
 <h2 class="anchored" data-anchor-id="taken-as-given">Taken as given</h2>
-<p>The InVEST urban cooling run itself and the national electricity prices.</p>
+<p>The cooling estimates behind the city files, the national electricity prices and the delivered final.</p>
 </section>
 <section id="what-is-open" class="level2">
 <h2 class="anchored" data-anchor-id="what-is-open">What is open</h2>
-<p>The v04 correction’s own inputs are not reproducible here. The IEA-CMCC cooling-degree-day file and the v2_nkd energy workbook live only on the author’s machine, and the staged VERSION4 energy CSV is a different vintage that does not validate the inversion. Those two files are the named asks.</p>
+<ul>
+<li>The provenance of the final’s last step: its code, the IEA-CMCC 2019 cooling degree-day file, the per-country consumption per degree-day, and which energy-share version was used. The 30 October documents do not supply them, so the final is imported, not reproduced.</li>
+<li>The write-up and the delivered values still differ: the gradient is a regression in the write-up and each country’s own ratio in the final, the resolution is described both as 100 m and as 1 km, and the additional documentation’s five values and 26 true zeros (Iceland among them) are missing in the final. The threshold is settled: the write-up states 70°F, the code’s.</li>
+<li>Review comments raised on the 21 October appendix: the treatment of places without air conditioning, the model inputs, the urban-area size criterion shared with other urban services. The 30 October write-up carries no comments, and these points are not yet checked against it.</li>
+</ul>
 
 
 </section>

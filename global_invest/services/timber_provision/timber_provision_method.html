@@ -4173,6 +4173,10 @@ window.Quarto = {
  <span class="dropdown-text">Publications</span></a>
   </li>  
         <li>
+    <a class="dropdown-item" href="../../../research/presentations.html">
+ <span class="dropdown-text">Presentations</span></a>
+  </li>  
+        <li>
     <a class="dropdown-item" href="../../../books/index.html">
  <span class="dropdown-text">Books</span></a>
   </li>  
@@ -4223,7 +4227,7 @@ window.Quarto = {
  <span class="dropdown-text">SEALS</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../../../global_invest/index.html">
+    <a class="dropdown-item" href="../../../global_invest/index.qmd">
  <span class="dropdown-text">Global InVEST</span></a>
   </li>  
     </ul>
@@ -4320,10 +4324,16 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#quantity" id="toc-quantity" class="nav-link active" data-scroll-target="#quantity">Quantity</a></li>
+  <li><a href="#the-published-figure-cwon-forest-rent" id="toc-the-published-figure-cwon-forest-rent" class="nav-link active" data-scroll-target="#the-published-figure-cwon-forest-rent">The published figure: CWoN forest rent</a></li>
+  <li><a href="#published-beside-it" id="toc-published-beside-it" class="nav-link" data-scroll-target="#published-beside-it">Published beside it</a></li>
+  <li><a href="#spatial-comparison-column" id="toc-spatial-comparison-column" class="nav-link" data-scroll-target="#spatial-comparison-column">Spatial comparison column</a>
+  <ul class="collapse">
+  <li><a href="#quantity" id="toc-quantity" class="nav-link" data-scroll-target="#quantity">Quantity</a></li>
   <li><a href="#price" id="toc-price" class="nav-link" data-scroll-target="#price">Price</a></li>
   <li><a href="#valuation" id="toc-valuation" class="nav-link" data-scroll-target="#valuation">Valuation</a></li>
-  <li><a href="#what-the-library-reports" id="toc-what-the-library-reports" class="nav-link" data-scroll-target="#what-the-library-reports">What the library reports</a></li>
+  <li><a href="#checks-on-the-spatial-column" id="toc-checks-on-the-spatial-column" class="nav-link" data-scroll-target="#checks-on-the-spatial-column">Checks on the spatial column</a></li>
+  </ul></li>
+  <li><a href="#coverage" id="toc-coverage" class="nav-link" data-scroll-target="#coverage">Coverage</a></li>
   <li><a href="#inputs" id="toc-inputs" class="nav-link" data-scroll-target="#inputs">Inputs</a></li>
   <li><a href="#output" id="toc-output" class="nav-link" data-scroll-target="#output">Output</a></li>
   <li><a href="#method-constants" id="toc-method-constants" class="nav-link" data-scroll-target="#method-constants">Method constants</a></li>
@@ -4354,17 +4364,33 @@ window.Quarto = {
 </header>
 
 
-<p>Timber provision values managed forestry. The valuation runs on a 10 arcsecond grid and is reported as one row per country for the GEP base year of 2019. The price convention recorded in <code>es_config.csv</code> is <code>stumpage value</code>.</p>
-<section id="quantity" class="level2">
-<h2 class="anchored" data-anchor-id="quantity">Quantity</h2>
+<p>Timber provision values the rent the world’s forests earn from wood production. The published figure, <code>timber_provision_gep</code>, is the World Bank’s Changing Wealth of Nations 2024 forest rent for 2019, computed here from CWoN’s timber revenue and rental rate, one row per country. The price convention recorded in <code>es_config.csv</code> is <code>stumpage value</code>.</p>
+<section id="the-published-figure-cwon-forest-rent" class="level2">
+<h2 class="anchored" data-anchor-id="the-published-figure-cwon-forest-rent">The published figure: CWoN forest rent</h2>
+<p><code>gep_calculation</code> multiplies two tables of the CWoN 2024 reproducibility package (<code>FR_WLD_2024_195</code>, <code>Output/Latest</code>): <code>Forest, timber revenues (current USD)</code> from <code>forest_timber_revenue.xlsx</code> and <code>Forest, timber, rental rate</code> from <code>forest_timber_rental_rate.xlsx</code>, each in its <code>YR2019</code> column and matched to the account’s countries on the ISO3 label. This is CWoN’s own step, <code>tot_rent = tot_rev * ratio</code> in <code>forest_timber_depletion.do</code>. The values are current US dollars of 2019, which is the account’s 2019 USD with no further conversion. A country without both inputs stays missing, except the five countries <code>forest_timber_gapfill.do</code> names for a zero rent (San Marino, Monaco, Greenland, the West Bank and Gaza and Syria), which take zero when their inputs are missing. Syria has both inputs, so four zeros come from this rule. The total is $132.13bn over 190 positive countries, with 8 zeros and 52 missing.</p>
+<p>The task reads CWoN’s published rent, <code>Forest, rents (current US$)</code> in <code>forest_timber_rent_cd.dta</code>, only to check the result. The two are equal in all 198 countries both carry. The published table has 15 further zeros, described under Coverage.</p>
+<p>CWoN builds this rent in <code>forest_timber_depletion.do</code>. Each product’s FAOSTAT production, wood fuel (item 1864) and industrial roundwood (items 1866 and 1867), is priced at its regional mean export unit value, after values above the median plus 1.5 times the interquartile range are replaced by the median. The three revenues are summed, so fuelwood is already inside the figure, and the sum is multiplied by one rental ratio, country-specific for 17 countries and a regional default elsewhere. <code>forest_timber_gapfill.do</code> then sets the rent to zero where CWoN has no forest data for small island economies and a few named countries. Its island list, <code>general_small_island_economies.csv</code>, is not in the package, so the account applies the named countries only.</p>
+</section>
+<section id="published-beside-it" class="level2">
+<h2 class="anchored" data-anchor-id="published-beside-it">Published beside it</h2>
+<ul>
+<li><strong><code>timber_provision_gep_spatial</code>, the comparison construction.</strong> The zonal sum of the Forestry pipeline’s value raster, $88.74bn over 166 countries (zero elsewhere). It is the construction the shared sheet carried before the account adopted the CWoN rent, and it is kept because it is the only spatial forestry layer the library holds. It is described under “Spatial comparison column” below.</li>
+<li><strong><code>timber_provision_gep_fuelwood_part</code> and <code>timber_provision_gep_industrial_part</code>, an approximate split of the published figure</strong> ($59.99bn and $72.14bn, summing to it). Each product’s FAOSTAT production is priced at its WORLD export unit value, and the fuelwood share of that revenue is applied to the CWoN rent. CWoN itself prices with outlier-trimmed regional mean export unit values, so this is an approximate allocation, not an exact decomposition of CWoN’s rent. Its purpose is to show that a separate fuelwood row is a subset of this figure, never an addition to it.</li>
+<li><strong><code>timber_roundwood_gross_value</code>, a diagnostic</strong> ($881.66bn over 202 countries). FAOSTAT roundwood production priced at the country’s own industrial-roundwood export unit value where it falls between $5 and $3,000 per m³, else the world value. A rent above it flags the country for review. Export unit values are proxies for the price of the wood actually produced, especially where trade is thin, so an exceedance alone does not establish an error in either figure.</li>
+</ul>
+</section>
+<section id="spatial-comparison-column" class="level2">
+<h2 class="anchored" data-anchor-id="spatial-comparison-column">Spatial comparison column</h2>
+<section id="quantity" class="level3">
+<h3 class="anchored" data-anchor-id="quantity">Quantity</h3>
 <p>Annual harvestable biomass yield in cubic metres per hectare, built from MC2 forest types crossed with Tian et al. timber regions and adjusted for net primary productivity. This layer is produced by the consortium drive’s Forestry calculation and is staged for the library rather than rebuilt in it.</p>
 </section>
-<section id="price" class="level2">
-<h2 class="anchored" data-anchor-id="price">Price</h2>
+<section id="price" class="level3">
+<h3 class="anchored" data-anchor-id="price">Price</h3>
 <p>The national log price in USD per cubic metre, from Siikamaki and Santiago-Avila 2014 as the Forestry calculation’s method appendix cites it.</p>
 </section>
-<section id="valuation" class="level2">
-<h2 class="anchored" data-anchor-id="valuation">Valuation</h2>
+<section id="valuation" class="level3">
+<h3 class="anchored" data-anchor-id="valuation">Valuation</h3>
 <p>Gross return is converted to net return with the GTAP land factor share (Damania et al. 2023) and then reduced by a per-pixel transport cost built from Weiss et al. travel time and a trucking cost. <code>net_forest_return</code> is that decomposition:</p>
 <p><span class="math display">\[
 \text{net return} = \text{land factor share} \times \text{biomass} \times \text{price} - \text{transport cost}
@@ -4372,28 +4398,36 @@ window.Quarto = {
 <p><code>forest_value_from_net_return</code> keeps a pixel only where the Lesiv et al. (2022) forest management map marks current timber activity, categories 2 to 5 on forested ESA classes. Negative net returns and nodata floor to zero, which is the value raster’s own nodata convention.</p>
 <p><code>gep_by_zone</code> then sums the value raster per country. It runs blockwise with <code>np.bincount</code> over the 10 arcsecond r250 country-id raster, 2048 rows at a time, accumulating into an array indexed by <code>iso3_r250_id</code>. <code>timber_gep_from_zone_sums</code> keys those sums onto the country list.</p>
 </section>
-<section id="what-the-library-reports" class="level2">
-<h2 class="anchored" data-anchor-id="what-the-library-reports">What the library reports</h2>
-<p>The reported number is the library’s own run of the zonal sum over the staged value raster. The committed Forestry CSV is the comparison anchor, logged next to the computed total and pinned in the test suite, and is never written out as the result.</p>
-<p>Three checks are recorded against the staged rasters:</p>
+<section id="checks-on-the-spatial-column" class="level3">
+<h3 class="anchored" data-anchor-id="checks-on-the-spatial-column">Checks on the spatial column</h3>
+<p>The spatial column is the library’s own run of the zonal sum over the staged value raster. The committed Forestry CSV is its anchor, logged next to the computed sum and pinned in the test suite. Three checks are recorded against the staged rasters:</p>
 <ul>
 <li><code>current_forest_value.tif</code> equals <code>forestry_land_share_return_tcost_before_2022_07_23.tif</code> bit-exactly on every one of its 265,210,379 positive pixels, with zero mismatches globally. The remaining 802,119,863 positive net-return pixels are dropped by the management mask, which is external to the staged layers and cannot be derived from them.</li>
 <li>The net-return decomposition reproduces the net-return raster with a per-region fitted land factor share, R2 between 0.78 and 0.9999 over twelve continental windows and median relative error between 0.5 and 4 percent. The share applies at GTAP region by AEZ level with separate plantation and natural estimates, so it enters as an input rather than as a constant.</li>
 <li>The committed per-country table, $88.74bn over 166 countries, is the plain pixel sum of <code>current_forest_value.tif</code> inside each r250 country polygon, ratio 1.0000 on all countries tested. The raster is per-pixel USD.</li>
 </ul>
 </section>
+</section>
+<section id="coverage" class="level2">
+<h2 class="anchored" data-anchor-id="coverage">Coverage</h2>
+<p>The published table is one row for each of the account’s 250 countries, base year 2019, in constant 2019 USD. Of the 250, 190 carry a value, 8 are zeros and 52 are missing. Four zeros are countries whose FAOSTAT roundwood production is zero (Andorra, the Faroe Islands, Gibraltar and Malta), so their revenue is zero. The other four are the named zeros for Greenland, Monaco, the West Bank and Gaza and San Marino. Of the 52 missing rows, 37 are countries CWoN does not value in 2019, 34 absent from its table plus the Isle of Man, Nauru and Kosovo. The other 15 are small islands and territories with no forest revenue in any year, which CWoN’s island rule sets to zero: American Samoa, Antigua and Barbuda, Bermuda, Curaçao, the Cayman Islands, Grenada, Guam, Saint Kitts and Nevis, Saint Martin, the Marshall Islands, the Northern Mariana Islands, Palau, Sint Maarten, Tuvalu and the US Virgin Islands. Without the island list they stay missing. Either way they carry no value, so the total equals CWoN’s.</p>
+</section>
 <section id="inputs" class="level2">
 <h2 class="anchored" data-anchor-id="inputs">Inputs</h2>
 <p>From <code>es_parameters.csv</code>, scoped to the <code>timber_provision</code> service:</p>
 <ul>
+<li><code>timber_provision_cwon_forest_revenue_path</code> and <code>timber_provision_cwon_forest_rental_rate_path</code>, CWoN’s <code>forest_timber_revenue.xlsx</code> and <code>forest_timber_rental_rate.xlsx</code>, the two factors of the rent.</li>
+<li><code>timber_provision_cwon_assumed_zero_countries</code>, the five countries CWoN names for a zero rent.</li>
+<li><code>timber_provision_cwon_forest_rent_path</code>, CWoN’s <code>forest_timber_rent_cd.dta</code>, the published rent the computed one is checked against.</li>
+<li><code>timber_provision_faostat_roundwood_path</code>, the staged FAOSTAT forestry slice for 2019, behind the fuelwood split and the gross-value diagnostic.</li>
 <li><code>timber_provision_value_raster_path</code>, the staged current-forest-value raster.</li>
 <li><code>timber_provision_zone_raster_path</code>, <code>cartographic/ee/ee_r250_id_10sec.tif</code>, the country-id raster the zonal sum keys on.</li>
-<li><code>timber_provision_gep_path</code>, the committed Forestry table used as the anchor.</li>
+<li><code>timber_provision_gep_path</code>, the committed Forestry table, the spatial column’s anchor.</li>
 </ul>
 </section>
 <section id="output" class="level2">
 <h2 class="anchored" data-anchor-id="output">Output</h2>
-<p><code>gep_calculation</code> writes <code>gep_by_country_base_year.csv</code> into its own task directory, holding the r250 identifiers and attributes, <code>year</code>, and <code>timber_provision_gep</code>.</p>
+<p><code>gep_calculation</code> writes <code>gep_by_country_base_year.csv</code> into its own task directory, holding the r250 identifiers and attributes, <code>year</code>, <code>timber_provision_gep</code> (the CWoN rent), <code>timber_provision_gep_fuelwood_part</code>, <code>timber_provision_gep_industrial_part</code>, <code>timber_provision_gep_spatial</code> and <code>timber_roundwood_gross_value</code>.</p>
 </section>
 <section id="method-constants" class="level2">
 <h2 class="anchored" data-anchor-id="method-constants">Method constants</h2>
@@ -4402,11 +4436,11 @@ window.Quarto = {
 </section>
 <section id="taken-as-given" class="level2">
 <h2 class="anchored" data-anchor-id="taken-as-given">Taken as given</h2>
-<p>The upstream raster valuation, meaning the biomass yield, the aligned log prices and the transport cost surface, is taken as produced by the Forestry calculation. The management mask is not derivable from the staged layers and is likewise adopted.</p>
+<p>CWoN’s timber revenue and rental rate are taken as published, and the rent is computed from them. For the spatial column, the upstream raster valuation (the biomass yield, the aligned log prices and the transport cost surface) is taken as produced by the Forestry calculation. The management mask is not derivable from the staged layers and is likewise adopted.</p>
 </section>
 <section id="what-is-open" class="level2">
 <h2 class="anchored" data-anchor-id="what-is-open">What is open</h2>
-<p>The status sheet lists timber’s draft as In Progress. The committed output and the verified replication above correct that status.</p>
+<p>The rent computed from CWoN’s revenue and rental rate equals CWoN’s published <code>YR2019</code> rent in every country both carry, and the 15 island zeros differ only as missing against zero. It is not a reproduction of CWoN’s revenue or rental ratio, nor of the spatial pipeline, and not a scientific validation of the rent. A candidate author write-up (<code>timber_provision_appendix.docx</code>, last changed 10 May 2026, in the drive’s Forestry folder rather than the methods folder) describes the spatial model behind <code>timber_provision_gep_spatial</code>, not the published rent, and the authors have been asked to confirm it. Malaysia’s CWoN rental ratio is 1.1546 in every year, so its rent exceeds CWoN’s own revenue for it ($6.30bn against $5.46bn). The account takes the ratio as published until that is decided. The scientific support for CWoN’s rental ratio as this service’s measure also remains open.</p>
 
 
 </section>

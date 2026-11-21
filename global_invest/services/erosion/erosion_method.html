@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Erosion-control ecosystem-service shock – Justin Andrew Johnson</title>
+<title>Erosion control: GEP valuation and ecosystem-service shock – Justin Andrew Johnson</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -139,6 +139,10 @@ window.Quarto = {
  <span class="dropdown-text">Publications</span></a>
   </li>  
         <li>
+    <a class="dropdown-item" href="../../../research/presentations.html">
+ <span class="dropdown-text">Presentations</span></a>
+  </li>  
+        <li>
     <a class="dropdown-item" href="../../../books/index.html">
  <span class="dropdown-text">Books</span></a>
   </li>  
@@ -189,7 +193,7 @@ window.Quarto = {
  <span class="dropdown-text">SEALS</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../../../global_invest/index.html">
+    <a class="dropdown-item" href="../../../global_invest/index.qmd">
  <span class="dropdown-text">Global InVEST</span></a>
   </li>  
     </ul>
@@ -295,13 +299,13 @@ window.Quarto = {
     <ul class="list-unstyled mt-1">
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../../../global_invest/index.html" class="sidebar-item-text sidebar-link">
+  <a href="../../../global_invest/index.qmd" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Global InVEST Home</span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../../../global_invest/overview.html" class="sidebar-item-text sidebar-link">
+  <a href="../../../global_invest/overview.qmd" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Overview slides</span></a>
   </div>
 </li>
@@ -363,7 +367,8 @@ window.Quarto = {
    
   <ul>
   <li><a href="#purpose" id="toc-purpose" class="nav-link active" data-scroll-target="#purpose">Purpose</a></li>
-  <li><a href="#method" id="toc-method" class="nav-link" data-scroll-target="#method">Method</a>
+  <li><a href="#gep-valuation" id="toc-gep-valuation" class="nav-link" data-scroll-target="#gep-valuation">GEP valuation</a></li>
+  <li><a href="#shock-method" id="toc-shock-method" class="nav-link" data-scroll-target="#shock-method">Shock method</a>
   <ul class="collapse">
   <li><a href="#a-damage_area-the-conservative-reading-the-8-approach" id="toc-a-damage_area-the-conservative-reading-the-8-approach" class="nav-link" data-scroll-target="#a-damage_area-the-conservative-reading-the-8-approach">A, “damage_area” (the conservative reading, the 8% approach)</a></li>
   <li><a href="#b-service-the-comprehensive-reading" id="toc-b-service-the-comprehensive-reading" class="nav-link" data-scroll-target="#b-service-the-comprehensive-reading">B, “service” (the comprehensive reading)</a></li>
@@ -373,6 +378,7 @@ window.Quarto = {
   <li><a href="#crop-coefficients" id="toc-crop-coefficients" class="nav-link" data-scroll-target="#crop-coefficients">Crop coefficients</a></li>
   <li><a href="#static-fallback" id="toc-static-fallback" class="nav-link" data-scroll-target="#static-fallback">Static fallback</a></li>
   <li><a href="#compute" id="toc-compute" class="nav-link" data-scroll-target="#compute">Compute</a></li>
+  <li><a href="#coverage" id="toc-coverage" class="nav-link" data-scroll-target="#coverage">Coverage</a></li>
   </ul>
 </nav>
     </div>
@@ -381,7 +387,7 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../../global_invest/services/terrestrial_carbon/terrestrial_carbon_method.html">Ecosystem services</a></li><li class="breadcrumb-item"><a href="../../../global_invest/services/erosion/erosion_method.html">Erosion control</a></li></ol></nav>
 <div class="quarto-title">
-<h1 class="title">Erosion-control ecosystem-service shock</h1>
+<h1 class="title">Erosion control: GEP valuation and ecosystem-service shock</h1>
 </div>
 
 
@@ -400,11 +406,31 @@ window.Quarto = {
 
 <section id="purpose" class="level2">
 <h2 class="anchored" data-anchor-id="purpose">Purpose</h2>
-<p>Turn the pipeline’s own 300 m SEALS land-use maps into a per-region, per-year <strong>crop-productivity shock</strong> for the eight crop sectors (<code>PDR</code>, <code>WHT</code>, <code>GRO</code>, <code>V_F</code>, <code>OSD</code>, <code>C_B</code>, <code>PFB</code>, <code>OCR</code>), so the economic model responds to the soil protection each scenario’s land cover actually provides rather than to a frozen table.</p>
+<p>This module does two things. The <strong>GEP valuation</strong> values the 2019 crop production that land cover protects from water erosion, following the authors’ write-up (<code>Soil_Erosion_Control.docx</code>, version of 26 October 2026). The <strong>shock</strong> turns the pipeline’s own 300 m SEALS land-use maps into a per-region, per-year <strong>crop-productivity shock</strong> for the eight crop sectors (<code>PDR</code>, <code>WHT</code>, <code>GRO</code>, <code>V_F</code>, <code>OSD</code>, <code>C_B</code>, <code>PFB</code>, <code>OCR</code>), so the economic model responds to the soil protection each scenario’s land cover actually provides rather than to a frozen table.</p>
 <p>Land cover enters soil loss only through the cover-management factor, so scenario differences in this module are land-driven by construction.</p>
 </section>
-<section id="method" class="level2">
-<h2 class="anchored" data-anchor-id="method">Method</h2>
+<section id="gep-valuation" class="level2">
+<h2 class="anchored" data-anchor-id="gep-valuation">GEP valuation</h2>
+<p>The account value is the crop production that vegetation and land cover protect from water erosion, in constant 2019 USD. It is an intermediate service inside crop provision, reported separately and not added to total GEP.</p>
+<ol type="1">
+<li><strong>Severe cropland.</strong> Valuation counts only cropland pixels where modelled soil loss exceeds the country’s threshold: 2 t/ha/yr for countries under 50,000 km² or with mean elevation below 250 m, and 11 t/ha/yr otherwise.</li>
+<li><strong>Prevention shares.</strong> On each severe cropland pixel, the on-farm share is <span class="math inline">\(PS^{on} = AE / (AE + USLE)\)</span>, with <span class="math inline">\(AE\)</span> the erosion vegetation avoids and <span class="math inline">\(USLE\)</span> the soil loss that remains. The upstream share <span class="math inline">\(PS^{up}\)</span> is the same ratio of D8 flow-accumulated avoided and potential erosion from the land draining to the pixel. The two are combined using the bounded formula <span class="math inline">\(PS^{comb} = 1 - (1 - PS^{on})(1 - PS^{up})\)</span>.</li>
+<li><strong>Protected production.</strong> Each crop’s protected production is the prevention share times its SPAM2020 yield and harvested area, summed over the country’s pixels.</li>
+<li><strong>Value, crop by crop.</strong> Each FAO item is valued at its own SPAM 2020 crop’s protected share and its own elasticity: <span class="math inline">\(\text{GEP}_k = \sum_i V_{i,k}\, s_{m(i),k}\, \varepsilon_i\)</span>. <span class="math inline">\(V_{i,k}\)</span> is the item’s 2019 gross production value as crop provision carries it before the rental rate, production times a 2019 USD producer price (<code>crop_provision_base_year_value_basis = production_x_price</code>). <span class="math inline">\(m(i)\)</span> is the SPAM 2020 crop the correspondence <code>fao_item_spam2020_crop_correspondence.csv</code> gives the item, and millet and coffee, which IFPRI lists for two SPAM crops each, take the two crops’ shares pooled by SPAM tonnes. <span class="math inline">\(s_{m,k}\)</span> is that crop’s protected production over its production in the country. <span class="math inline">\(\varepsilon_i\)</span> is the item’s own elasticity where the elasticity table lists its CPC code, and otherwise the SPAM crop’s, which follows Sartori et al.&nbsp;(2019), about 0.30 for cereals and 0.15 for roots, oilseeds and vegetables, with 0.08 where a crop has none (<code>per_crop_gep</code> in <code>erosion_functions.py</code>, the <code>per_crop_valuation</code> task). No floor applies.</li>
+<li><strong>Country shock, kept for comparison.</strong> The earlier reading weights each crop’s protected share and elasticity by its production into one country shock and multiplies it by the country’s FAOSTAT crop gross production value: <span class="math inline">\(\text{Shock}_k = \sum_c PP_{c,k}\,
+\varepsilon_c / \sum_c \text{Prod}_{c,k}\)</span> and <span class="math inline">\(\text{GEP}_k = \text{GPV}_k \times
+\text{Shock}_k\)</span>. It is still written to <code>integrated_country_gep.csv</code>, and <code>erosion_valuation_method = country_shock</code> makes it the account’s again. GDP enters only to report the value as a share of GDP.</li>
+</ol>
+<p>The three components (on-farm, upstream, combined) are computed side by side. The account reports the combined one, summed to the account’s r250 countries.</p>
+<p><strong>Crop values.</strong> Erosion reads crop provision’s per-crop table (<code>gep_by_country_year_crop.csv</code>, <code>gross_production_value</code>, thousand USD), found as water supply finds it, so the two services value a crop with the same number on the same keys. A pair crop provision leaves blank stays missing. An item crop provision carries that is not a crop (the livestock items 1166 and 1185) has no SPAM crop in the correspondence and is left out, and an item whose SPAM crop has no SPAM production in the country has no share and is left out too. The 24 countries where that happens carry partial sums ($1.30bn of $3,113.15bn of valued crop output is left out), flagged <code>partial_sum</code> in <code>country_gep_per_crop.csv</code>. Taiwan, Hong Kong and Macao have protected shares and no crop provision row, so they are missing.</p>
+<p><strong>Missing inputs.</strong> A country without a crop gross production value or without a protected share is missing, not zero. A zero comes only from a present zero value or a present zero share.</p>
+<p>The three paragraphs below describe the country-shock reading’s own crop value, which the per-crop valuation does not use.</p>
+<p><strong>Fallback crop value.</strong> The fallback works at the country total, not crop by crop. Where FAOSTAT gives a country no crop gross production value at all, the whole country total is replaced by a fallback total: producer price times quantity, summed over the country’s crops, each crop priced at the country’s own price or else that crop’s global mean price (<code>load_fao_gpv_iso3_const2019_with_fallback</code> in <code>erosion_tasks.py</code>). The fallback values the same crop items as the FAOSTAT totals, and a country with no valued crop row has no fallback total and stays missing. A country that has a FAOSTAT total keeps it, and gaps inside it are not filled. The write-up describes a national, then regional or global, price. The regional step is not in the code, a difference recorded for the authors, and the code is unchanged.</p>
+<p><strong>Repeated price rows.</strong> The producer-price file lists some rows twice, identical in every column: 52 of Switzerland’s rows and 28 of Serbia’s. These exact repeats are dropped before the global mean prices are taken, so each country’s price counts once in the mean. Both countries have FAOSTAT totals, so their own values do not use the fallback, but the repeats weighted their prices twice in the means that fill other countries’ missing prices. Dropping them lowers the combined value by $30.89M across 55 countries, by at most 2.3% for any one country. The file also splits some records over two rows, one with the crop name and one with the quantity. Those rows differ, are kept, and value each such crop once.</p>
+<p><strong>Crop items.</strong> The FAOSTAT value table holds both crop and livestock items. The code keeps the items of FAOSTAT’s own “Crops” item group (value domain QV, group 2041, 160 items), chosen by item code (<code>crop_item_codes</code> and <code>crop_items_only</code> in <code>erosion_functions.py</code>). A group total listed among the members is left out, and a country that lists one crop twice stops the run. The authors’ code instead matches item names against a word list. That list misses many crops, among them sugar cane, oranges, bananas, olives, sugar beet, tea and natural rubber, and its pattern “oat” also keeps goat meat. On the reported FAOSTAT totals of 122 countries the word list keeps $2,324.72bn of 2019 value where the item group gives $2,926.95bn. Valued with the same shocks, the item group raises the combined value from $18.24bn to $21.26bn. This difference from the authors’ code is recorded for them.</p>
+</section>
+<section id="shock-method" class="level2">
+<h2 class="anchored" data-anchor-id="shock-method">Shock method</h2>
 <p>The biophysics is InVEST’s Sediment Delivery Ratio model, run per scenario and anchor year. It yields two rasters that everything downstream is built from: <strong>USLE</strong>, the soil loss under actual land cover, and <strong>RKLS</strong>, the loss the same pixel would suffer bare. Their difference is the erosion the land cover prevents.</p>
 <p>Turning that into an economic shock needs a coefficient linking erosion to yield. No method avoids this, so it is the key calibration for erosion regardless of which variant is used.</p>
 <p>We report <strong>two</strong> formulations side by side, because they answer different questions and neither is strictly better.</p>
@@ -412,7 +438,7 @@ window.Quarto = {
 <h3 class="anchored" data-anchor-id="a-damage_area-the-conservative-reading-the-8-approach">A, “damage_area” (the conservative reading, the 8% approach)</h3>
 <p>Only <em>severe</em> erosion is assumed to harm yield. A pixel is severe where USLE exceeds 11 t/ha/yr. Cropland is SEALS7 class 2, measured as the full-resolution cropland fraction of each cell. For each zone,</p>
 <p><span class="math display">\[\text{level}_A = -100 \times 0.08 \times p_{crop}, \qquad p_{crop} = \frac{\text{severe cropland area}}{\text{total cropland area}}\]</span></p>
-<p>This is thresholded, binary, on-farm only, and weighted by cropland <em>area</em>. Because land cover carries no crop detail, method A is necessarily <strong>uniform across sectors</strong>; it cannot tell wheat land from vegetable land. It runs as <code>erosion_method = 'damage_area'</code> (<code>erosion_damage_pipeline.py</code>), and its shock is the scenario’s level minus the base scenario’s level in 2023, not the contemporaneous difference described below.</p>
+<p>This is thresholded, binary, on-farm only, and weighted by cropland <em>area</em>. Because land cover carries no crop detail, method A is necessarily <strong>uniform across sectors</strong>. It cannot tell wheat land from vegetable land. It runs as <code>erosion_method = 'damage_area'</code> (the damage-seam section of <code>erosion_tasks.py</code>), and its shock is the scenario’s level minus the base scenario’s level in 2023, not the contemporaneous difference described below.</p>
 </section>
 <section id="b-service-the-comprehensive-reading" class="level3">
 <h3 class="anchored" data-anchor-id="b-service-the-comprehensive-reading">B, “service” (the comprehensive reading)</h3>
@@ -423,16 +449,21 @@ window.Quarto = {
 </section>
 <section id="sign-conventions" class="level3">
 <h3 class="anchored" data-anchor-id="sign-conventions">Sign conventions</h3>
-<p>A measures damage borne and is negative; B measures protection delivered and is positive. This does not affect the shock, because the two differ by a constant that cancels when the baseline is subtracted.</p>
+<p>A measures damage borne and is negative. B measures protection delivered and is positive. The two use different thresholds, weights and upstream terms, so their levels are not comparable, and each method’s shock is taken against its own baseline.</p>
 </section>
 </section>
 <section id="from-level-to-shock" class="level2">
 <h2 class="anchored" data-anchor-id="from-level-to-shock">From level to shock</h2>
-<p>Each level is already a percentage of crop productivity, so the shock is the <strong>absolute</strong> difference against the contemporaneous baseline (the nature-off counterfactual in the same year) not a relative change. That difference is zero at the base year and interpolated linearly between the 5-year anchors, then applied as a factor-productivity term (<code>afeall</code>).</p>
+<p>Each level is already a percentage of crop productivity, so a shock is an <strong>absolute</strong> difference of levels, not a relative change. The two families of methods difference against different references.</p>
+<ul>
+<li>Methods B and B-thresholded (<code>erosion_shock</code>) take each scenario’s level minus the baseline scenario’s level in the same year. The difference is zero at the base year and interpolated linearly between the 5-year anchors. The same table also carries <code>shock_pct_fixedbase</code>, the scenario’s level minus the baseline’s level in the base year, for comparison.</li>
+<li>Method A (<code>erosion_method = 'damage_area'</code>, <code>erosion_damage_shock</code>) takes the scenario’s level, interpolated from the base-year level through the anchors, minus that fixed base-year level (<code>annual_damage_change</code>). Where a physical stress is set, it applies from its onset year.</li>
+</ul>
+<p>The shock is then applied as a factor-productivity term (<code>afeall</code>).</p>
 </section>
 <section id="crop-coefficients" class="level2">
 <h2 class="anchored" data-anchor-id="crop-coefficients">Crop coefficients</h2>
-<p>The per-crop coefficients come from a table of erosion-to-yield sensitivities keyed by FAO item names, joined to IFPRI SPAM crop groups. The join is one-to-many in places, since SPAM’s 46 groups are coarser than FAO’s item list, so a few resolutions are representative substitutions rather than exact matches (all citrus through oranges, all temperate fruit through apples, pigeon pea through dry peas). Four SPAM aggregates have no FAO counterpart and inherit their sector’s mean; for other cereals that gives 0.30, matching every named cereal in the table.</p>
+<p>The per-crop coefficients come from a table of erosion-to-yield sensitivities keyed by FAO item names, joined to IFPRI SPAM crop groups. The join is one-to-many in places, since SPAM’s 46 groups are coarser than FAO’s item list, so a few resolutions are representative substitutions rather than exact matches (all citrus through oranges, all temperate fruit through apples, pigeon pea through dry peas). Four SPAM aggregates have no FAO counterpart and inherit their sector’s mean. For other cereals that gives 0.30, matching every named cereal in the table.</p>
 </section>
 <section id="static-fallback" class="level2">
 <h2 class="anchored" data-anchor-id="static-fallback">Static fallback</h2>
@@ -441,6 +472,10 @@ window.Quarto = {
 <section id="compute" class="level2">
 <h2 class="anchored" data-anchor-id="compute">Compute</h2>
 <p>The SDR model is multi-hour and memory-heavy per global map, so resolution follows the run modality: a 6.45 km analysis grid locally, native SEALS resolution on a cluster. <code>run_erosion.py</code> runs the calculation standalone, which is the practical way to iterate on it without invoking the economic model.</p>
+</section>
+<section id="coverage" class="level2">
+<h2 class="anchored" data-anchor-id="coverage">Coverage</h2>
+<p>The saved local table is one row for each of the account’s 250 countries, base year 2019, in constant 2019 USD. Of the 250, 169 carry a positive value, 10 are computed zeros and 71 rows are missing, kept as missing rather than zero because an input carries no data for those countries. The combined value sums to $66.21bn ($66,207,658,499.27), against $52.66bn under the country shock. Of the missing rows, 58 have no SPAM production and so no protected share, three (HKG, MAC and TWN) have a share and no crop provision row, and ten (ALA, AND, ESH, GLP, GUF, LIE, MCO, MTQ, SMR and XKX) have a share and no crop value. A zero means the computation returned zero. A missing row means the data to compute one is absent.</p>
 
 
 </section>

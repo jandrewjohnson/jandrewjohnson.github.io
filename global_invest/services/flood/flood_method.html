@@ -139,6 +139,10 @@ window.Quarto = {
  <span class="dropdown-text">Publications</span></a>
   </li>  
         <li>
+    <a class="dropdown-item" href="../../../research/presentations.html">
+ <span class="dropdown-text">Presentations</span></a>
+  </li>  
+        <li>
     <a class="dropdown-item" href="../../../books/index.html">
  <span class="dropdown-text">Books</span></a>
   </li>  
@@ -189,7 +193,7 @@ window.Quarto = {
  <span class="dropdown-text">SEALS</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../../../global_invest/index.html">
+    <a class="dropdown-item" href="../../../global_invest/index.qmd">
  <span class="dropdown-text">Global InVEST</span></a>
   </li>  
     </ul>
@@ -293,6 +297,7 @@ window.Quarto = {
   <li><a href="#step-2-how-much-extra-water-runs-off" id="toc-step-2-how-much-extra-water-runs-off" class="nav-link" data-scroll-target="#step-2-how-much-extra-water-runs-off">Step 2, how much extra water runs off</a></li>
   <li><a href="#step-3-following-the-water-downhill" id="toc-step-3-following-the-water-downhill" class="nav-link" data-scroll-target="#step-3-following-the-water-downhill">Step 3, following the water downhill</a></li>
   <li><a href="#step-4-turning-more-water-into-deeper-water" id="toc-step-4-turning-more-water-into-deeper-water" class="nav-link" data-scroll-target="#step-4-turning-more-water-into-deeper-water">Step 4, turning more water into deeper water</a></li>
+  <li><a href="#the-depth-damage-table" id="toc-the-depth-damage-table" class="nav-link" data-scroll-target="#the-depth-damage-table">The depth-damage table</a></li>
   </ul></li>
   <li><a href="#two-counterfactuals" id="toc-two-counterfactuals" class="nav-link" data-scroll-target="#two-counterfactuals">Two counterfactuals</a></li>
   <li><a href="#lambda" id="toc-lambda" class="nav-link" data-scroll-target="#lambda">Lambda</a></li>
@@ -301,8 +306,8 @@ window.Quarto = {
   <li><a href="#before-trusting-any-rerun-of-the-pipeline" id="toc-before-trusting-any-rerun-of-the-pipeline" class="nav-link" data-scroll-target="#before-trusting-any-rerun-of-the-pipeline">Before trusting any rerun of the pipeline</a>
   <ul class="collapse">
   <li><a href="#the-failure-that-made-this-account-wrong-twice" id="toc-the-failure-that-made-this-account-wrong-twice" class="nav-link" data-scroll-target="#the-failure-that-made-this-account-wrong-twice">The failure that made this account wrong twice</a></li>
-  <li><a href="#the-account-should-compute-this-itself" id="toc-the-account-should-compute-this-itself" class="nav-link" data-scroll-target="#the-account-should-compute-this-itself">The account should compute this itself</a></li>
-  <li><a href="#what-running-the-remaining-two-needs" id="toc-what-running-the-remaining-two-needs" class="nav-link" data-scroll-target="#what-running-the-remaining-two-needs">What running the remaining two needs</a></li>
+  <li><a href="#archived-run-evidence-2026-09-01-cold-start" id="toc-archived-run-evidence-2026-09-01-cold-start" class="nav-link" data-scroll-target="#archived-run-evidence-2026-09-01-cold-start">Archived run evidence, 2026-09-01 cold start</a></li>
+  <li><a href="#the-inputs-the-template-names" id="toc-the-inputs-the-template-names" class="nav-link" data-scroll-target="#the-inputs-the-template-names">The inputs the template names</a></li>
   </ul></li>
   </ul>
 </nav>
@@ -332,12 +337,12 @@ window.Quarto = {
 <section id="purpose" class="level2">
 <h2 class="anchored" data-anchor-id="purpose">Purpose</h2>
 <p>Vegetated landscapes intercept rainfall, slow its passage into rivers and store part of it in the soil. Where they do so upstream of towns and farmland, floods downstream are shallower than they would otherwise be, and the damage those floods cause is smaller. That reduction in damage is what this account values.</p>
-<p>The scope is river flooding only. Coastal flooding, storm surge and pluvial flooding lie outside it, following the hazard product the account uses. Coverage is 250 countries at 537 m, reported in USD 2019.</p>
+<p>The scope is river flooding only. Coastal flooding, storm surge and pluvial flooding lie outside it, following the hazard product the account uses. The author’s pipeline computes on a 537 m accounting grid. The published table is national: all 250 account rows in USD 2019, of which 162 carry an estimate and 88 carry none.</p>
 </section>
 <section id="method" class="level2">
 <h2 class="anchored" data-anchor-id="method">Method</h2>
-<p>Valuing this service requires answering a question that cannot be observed: how much flood damage would occur if landscapes stopped absorbing rain. The account simulates a counterfactual world in which ecosystems no longer retain water, routes the same storms through it, and takes the difference.</p>
-<p>Everything turns on one number per location, the <strong>depth amplification</strong>: the ratio of flood depth in the degraded world to flood depth in the current one. Hydrology has no standard name for it, because it has not previously been needed – it exists here only because there is a paired counterfactual world to run.</p>
+<p>Valuing this service requires answering a question that cannot be observed: how much flood damage would occur if the landscape’s vegetation no longer held water back. The account simulates a counterfactual world with degraded retention, routes the same storms through it, and takes the difference.</p>
+<p>Everything turns on one number per location, the <strong>depth amplification</strong>: the ratio of flood depth in the degraded world to flood depth in the current one.</p>
 <section id="step-1-how-absorbent-each-piece-of-land-is" class="level3">
 <h3 class="anchored" data-anchor-id="step-1-how-absorbent-each-piece-of-land-is">Step 1, how absorbent each piece of land is</h3>
 <p>A curve number between 30 and 100 is assigned to every cell by crossing land cover with soil hydrologic group, from USDA field measurements:</p>
@@ -359,10 +364,15 @@ window.Quarto = {
 <p><span class="math display">\[A(i) = [\text{ratio}(i)]^{f}, \qquad f \approx 0.4\]</span></p>
 <p>At-a-station hydraulic geometry gives the split between width, depth and velocity. So 21.5% more discharge produces 8% more depth. The exponent is the least constrained element of the chain and is swept over 0.3 to 0.5.</p>
 </section>
+<section id="the-depth-damage-table" class="level3">
+<h3 class="anchored" data-anchor-id="the-depth-damage-table">The depth-damage table</h3>
+<p>Damage per square metre at each depth comes from the JRC global depth-damage functions (Huizinga et al., 2017) as the authors rebuild them (<code>global_flood_gep</code> at <code>c0e49dd</code>, <code>counterfactual/rebuild_damage_table.py</code>, at its defaults, which the authors’ method note records in section 11.6). The source is <code>country_landtype_depth_damage.xlsx</code>: 1,231 rows, 214 countries, six land types, checked against its recorded sha256 before it is read. Urban land (ESA class 190, SDA class <code>artif</code>) takes the Residential curve on the land-use basis, cropland takes the Agriculture curve, which the source gives per hectare and the rebuild divides by 10,000, and pasture takes cropland’s. No roads class is priced. A land type a country lacks gives a zero curve. The cropland and pasture curves are zero for 18 countries: 17 have no Agriculture row and the Faroe Islands’ row is zero. The Residential curves are zero for 18 small countries and territories, the same 18. Every value is converted from EUR2010 to USD2019 by one factor, 1.3260896 × 1.16006069 = 1.53834442.</p>
+<p>The canonical components table (<code>country_landtype_flood_damage_JRC_EUR_m2.csv</code>) is not used: its Residential curves are zero for every country, so urban land would take no damage. The run therefore sets <code>flood_skip_damage_tables</code>, and <code>task_rebuild_damage_table</code> writes the table Section D reads. The rebuilt table reproduces the authors’ two checks in their section 11.7: 196 of 214 urban curves are non-zero at 6 m, and Belgium’s is USD2019 246.67 per m² (EUR2010 160.35).</p>
+</section>
 </section>
 <section id="two-counterfactuals" class="level2">
 <h2 class="anchored" data-anchor-id="two-counterfactuals">Two counterfactuals</h2>
-<p><strong>Bare soil</strong> removes land cover entirely, setting curve numbers to the fallow values of the reference tables. This is the world a gross product asks about, and it is the reference the erosion account uses, so the two services are measured against one hypothetical landscape and can be summed.</p>
+<p><strong>Bare soil</strong> removes land cover entirely, setting curve numbers to the fallow values of the reference tables. This is the world a gross product asks about, and it is the reference the erosion account uses, so the two services are measured against one hypothetical landscape. That makes their figures comparable on a common baseline; whether they can be added is an overlap question the shared baseline does not settle by itself.</p>
 <p><strong>In-situ degradation</strong> raises curve numbers less: soils compacted and canopy thinned, the land still present. Closer to what realistic degradation would produce, and reported alongside rather than as a sensitivity.</p>
 <p>Bare soil exceeds in-situ by about 2.5, and that ratio is stable to within four per cent across both hazard products and both treatments of permanent water.</p>
 </section>
@@ -379,11 +389,11 @@ window.Quarto = {
 </section>
 <section id="compute" class="level2">
 <h2 class="anchored" data-anchor-id="compute">Compute</h2>
-<p>The amplification field is built from rainfall and flow direction rather than from the hazard maps, so it survives a change of hazard product. Building it is two weeks of single-threaded flow accumulation over 75 billion cells; everything downstream of it is hours. <code>RUN.md</code> documents both paths.</p>
+<p>The amplification field is built from rainfall and flow direction rather than from the hazard maps, so it survives a change of hazard product. Building it is two weeks of single-threaded flow accumulation over 75 billion cells; everything downstream of it is hours. The author’s <code>RUN.md</code> documents both paths.</p>
 </section>
 <section id="before-trusting-any-rerun-of-the-pipeline" class="level2">
 <h2 class="anchored" data-anchor-id="before-trusting-any-rerun-of-the-pipeline">Before trusting any rerun of the pipeline</h2>
-<p>The account as it stands does <strong>not</strong> rerun the pipeline: <code>gep_calculation</code> reads the author’s own per-country export, so the number here is his verified one. This section matters only if that changes.</p>
+<p><code>gep_calculation</code> publishes the computed bare-counterfactual table when the chain has produced one — a computed table without the bare column is refused rather than silently substituted — and the author’s per-country export otherwise, recording which was used. The saved published table was written from the author’s export and equals it on all 250 rows (162 with an estimate, 88 missing, identical missingness, largest numeric difference 0). That is a check of the import, not a reproduction of the pipeline. This section is the warning label for anyone rerunning the upstream pipeline.</p>
 <section id="the-failure-that-made-this-account-wrong-twice" class="level3">
 <h3 class="anchored" data-anchor-id="the-failure-that-made-this-account-wrong-twice">The failure that made this account wrong twice</h3>
 <p>The author’s <code>RUN.md</code> is explicit, and it is the most important thing in it:</p>
@@ -393,19 +403,27 @@ window.Quarto = {
 <p>Seven MERIT flow-direction packages were missing at various points, and <strong>every absence was silent</strong>. Accumulation over a missing network writes nodata, the amplification clips to a minimum of 1.0, and the valuation reads 1.0 as <em>no change here</em> rather than <em>no data here</em>. Japan, Korea, Portugal and Kazakhstan returned zero service against <strong>49 bn USD of exposure</strong>; Nigeria, Chad, Cameroon, Niger and the Central African Republic another <strong>4 bn</strong>. Nothing in any log recorded a problem. Both were found because a country looked implausible. Recovering them raised GEP by <strong>18.5 per cent and then a further 16</strong>.</p>
 <pre><code>python prep_merit_dir.py --check-tiles</code></pre>
 <p>⚠ <strong>The check has a limit the author states plainly.</strong> Its reference list was generated from a tile set believed complete, so it detects regressions — a lost file, a partial copy, an interrupted extraction — <strong>but not a package that was never downloaded</strong>, which was the original failure.</p>
-<p>A missing amplification raster behaves the same way: the pipeline warns, falls back to current depths and returns a GEP of zero, so the job completes and the number is wrong. <code>RUN.md</code> carries a three-line check that the mosaic resolves, and <code>msi/final_run.sbatch</code> verifies the totals itself and prints ALL MATCH or the quantity that differs.</p>
+<p>A missing amplification raster is refused: <code>_open_amplification_raster</code> raises rather than falling back to current depths, because that fallback completed the job with a wrong zero. Inside a raster that does open, a nodata cell still reads as an amplification of 1.0 (<code>_amp_tile</code>), so the tile check above remains the only guard against a missing flow-direction package. The author’s <code>RUN.md</code> carries a three-line check that the mosaic resolves, and his <code>msi/final_run.sbatch</code> verifies the totals itself and prints ALL MATCH or the quantity that differs.</p>
 </section>
-<section id="the-account-should-compute-this-itself" class="level3">
-<h3 class="anchored" data-anchor-id="the-account-should-compute-this-itself">The account should compute this itself</h3>
-<p><strong>The account computes this figure rather than reading it.</strong> That was not true until 2026-09-01 and this page said so; it is true now.</p>
-<p>Four of the six tasks run here: <code>task_compute_service_flow</code>, <code>task_compute_flood_damages</code>, <code>task_compute_flood_gep</code> and <code>task_generate_maps_and_figures</code>. The GEP chain with the counterfactuals gives <strong>$11,403,596,548</strong> across 250 rows, positive in 163, against the author’s published $11.40bn – his rounding to one decimal, and his committed table agrees with ours to the cent, 250 of 250 countries, largest per-country difference $0.000000. <code>gep = ead_bare - ead_current</code> holds to 1.2e-07 on every row, and the damage side reproduces at $887,827,659,820 / $194,256,309,530 / $551,051,565,602.</p>
+<section id="archived-run-evidence-2026-09-01-cold-start" class="level3">
+<h3 class="anchored" data-anchor-id="archived-run-evidence-2026-09-01-cold-start">Archived run evidence, 2026-09-01 cold start</h3>
+<p>What follows records that archived run; the current publisher rule is above. Four of the six tasks ran: <code>task_compute_service_flow</code>, <code>task_compute_flood_damages</code>, <code>task_compute_flood_gep</code> and <code>task_generate_maps_and_figures</code>. The GEP chain with the counterfactuals gave <strong>$11,403,596,548</strong> across 250 rows, positive in 163: that run valued Iceland at $0.021 where the author’s table carries NA, so its NA mask differed by one country, and the agreement to the cent held on the 162 rows both sides value — shared nonmissing agreement, not a 250-of-250 match. The CURRENT published table instead is the author’s export, equal on all 250 rows (162 positive, 88 missing, identical missingness, largest numeric difference 0). In that archived run, <code>gep = ead_bare - ead_current</code> holds to 1.2e-07 on every row, and the damage side reproduces at $887,827,659,820 / $194,256,309,530 / $551,051,565,602.</p>
 <p>The two tasks that do not run here are <code>task_prepare_flood_inputs</code> and <code>task_build_sda</code>, which are Sections A and B. That is deliberate on the author’s part rather than a gap: his RUN.md tells a reader to copy the staged Sections B and C across because rebuilding them turns a three-hour run into an eleven-hour one. A cold start of those two began on 2026-09-01, once the inputs they need were staged into base_data – the aligned JRC depths at 1.3 GB and the service-providing-area raster at 144 MB.</p>
 <p>⚠ <strong>What reproducing him does and does not establish.</strong> The module is his pipeline with our path handling and ProjectFlow wiring, so agreement was close to guaranteed. It is a build test: it catches our refactor breaking his arithmetic, and says nothing about whether the arithmetic is right.</p>
 <p>⚠ <strong>The water variant moves this figure more than anything else in it.</strong> The run writes four, and <code>gep_flood_bare</code> is $6.29bn on 4rp, $7.34bn on v1_2016, $11.40bn on v2_2024_waterremoved – the delivered one – and $24.54bn on v2_2024_waterkept. Keeping permanent water more than doubles the headline. The author has reported about $11.4bn consistently, in correspondence and in his committed table, so waterremoved is the account’s variant; the gap is pinned by a test so it cannot drift unnoticed.</p>
 </section>
-<section id="what-running-the-remaining-two-needs" class="level3">
-<h3 class="anchored" data-anchor-id="what-running-the-remaining-two-needs">What running the remaining two needs</h3>
-<p>The inputs live on MSI at <code>/projects/standard/jajohns/shared/flood_gep</code>, read-only. What Sections A and B actually need from it is small – <code>flood_depth_aligned_path</code> and <code>flood_spa_path</code>, 1.5 GB with the optional population grid – and both are staged in base_data now with the template carrying the references. The 129 GB of counterfactual amplification rasters in that tree feed <code>task_compute_flood_gep</code>, which already runs, so they are not part of this.</p>
+<section id="the-inputs-the-template-names" class="level3">
+<h3 class="anchored" data-anchor-id="the-inputs-the-template-names">The inputs the template names</h3>
+<p>The authors’ package lives on MSI at <code>/projects/standard/jajohns/shared/flood_gep</code>, read-only, and its <code>RUN.md</code> names the reported configuration. The template’s references point at copies of it in base_data’s <code>global_invest/flood/input/pipeline_inputs</code>:</p>
+<ul>
+<li>the JRC 2024 depths with permanent water removed, <code>floodplain_depth_v2_nowater/aligned_to_lulc</code>;</li>
+<li>the upstream SPA ratio from the counterfactual mosaic, <code>counterfactual_mosaic/global_upstream_spa_ratio.tif</code>;</li>
+<li>the twelve amplification layers the GEP chain reads, <code>counterfactual_mosaic/global_amplification_{scenario}_rp{rp}.tif</code> for the in-situ and bare scenarios at six return periods, staged on the cluster only (about 33 GB);</li>
+<li>the FLOPROS merged protection table, <code>protection/flopros_merged_by_iso3.csv</code>;</li>
+<li>the SDA raster, legend and land-cover mapping, byte-identical to the authors’ copies, which a run that skips Section A reads.</li>
+</ul>
+<p>Until 1 November 2026 the staged depths were the 2016 release, and the file under the ratio’s name in <code>global_spa_ben</code> was a copy of the SPA mask. Amplification and protection were blank. That copy stays in base_data under its old name and is not read.</p>
+<p>The curve-number table the authors’ runner names is read only when the amplification layers are built, not when they are used, so it is not staged. The account’s <code>ee_r250</code> boundary agrees with the authors’ within 1e-6 of each country’s area in 248 of 250 countries. Antarctica differs because the account’s polygon reaches -90 degrees, which Web Mercator cannot hold, and Fiji differs by 0.08 km² at the antimeridian.</p>
 
 
 </section>

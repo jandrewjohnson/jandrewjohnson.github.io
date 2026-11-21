@@ -4173,6 +4173,10 @@ window.Quarto = {
  <span class="dropdown-text">Publications</span></a>
   </li>  
         <li>
+    <a class="dropdown-item" href="../../../research/presentations.html">
+ <span class="dropdown-text">Presentations</span></a>
+  </li>  
+        <li>
     <a class="dropdown-item" href="../../../books/index.html">
  <span class="dropdown-text">Books</span></a>
   </li>  
@@ -4223,7 +4227,7 @@ window.Quarto = {
  <span class="dropdown-text">SEALS</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../../../global_invest/index.html">
+    <a class="dropdown-item" href="../../../global_invest/index.qmd">
  <span class="dropdown-text">Global InVEST</span></a>
   </li>  
     </ul>
@@ -4324,6 +4328,7 @@ window.Quarto = {
   <li><a href="#price" id="toc-price" class="nav-link" data-scroll-target="#price">Price</a></li>
   <li><a href="#valuation" id="toc-valuation" class="nav-link" data-scroll-target="#valuation">Valuation</a></li>
   <li><a href="#joining-to-countries" id="toc-joining-to-countries" class="nav-link" data-scroll-target="#joining-to-countries">Joining to countries</a></li>
+  <li><a href="#coverage" id="toc-coverage" class="nav-link" data-scroll-target="#coverage">Coverage</a></li>
   <li><a href="#inputs" id="toc-inputs" class="nav-link" data-scroll-target="#inputs">Inputs</a></li>
   <li><a href="#output" id="toc-output" class="nav-link" data-scroll-target="#output">Output</a></li>
   <li><a href="#method-constants" id="toc-method-constants" class="nav-link" data-scroll-target="#method-constants">Method constants</a></li>
@@ -4361,26 +4366,35 @@ window.Quarto = {
 </section>
 <section id="price" class="level2">
 <h2 class="anchored" data-anchor-id="price">Price</h2>
-<p>The workbook’s <code>VSL</code> column. Where a country has its own VSL the workbook marks <code>VSL_Source</code> as <code>country</code>. Where it does not, the row is marked <code>global_avg</code> and carries the mean of the country-source VSLs. <code>verify_global_average_fill</code> asserts that rule at rtol 1e-9 and raises if the workbook stops following it.</p>
+<p>The account’s shared value of a statistical life, the same panel landslide mitigation reads (<code>vsl_2026_11</code>: the construction of <code>m-braaksma/landslide_mitigation</code> v0.2.1 with the two changes Matt Braaksma’s email of 30 October 2026 states). The US benchmark is $9.9 million in 2019 dollars. Each country’s VSL scales that benchmark by its GDP per capita at market exchange rates (World Bank <code>NY.GDP.PCAP.KD</code>, constant 2015 US$, 2019, which is how the email’s “constant US$” is read, his updated code not being public) and its life-years lost, life expectancy (UN World Population Prospects 2024, 2019) minus the elderly age. The elderly age is the authors’ (Raahil Madhok’s code of 29 October 2026, <code>clean_pyramid.R</code>): the last single age whose cumulative population share is still below 75%, from the 2019 single-year age structure in his archive. It is the age just below the 75th percentile, as the authors compute it. <code>age_at_population_percentile</code> ports that step and reproduces his <code>age_75.csv</code> in all 227 countries, and his <code>vsl.R</code> arithmetic on his own inputs reproduces his <code>vsl.csv</code> in all 221. Only the age term is his: the anchor, life expectancy and GDP are the panel’s, so the account’s VSL differs from his table. Gaza Strip and the West Bank pool their populations into the account’s one country. For the US the elderly age is 57, so its life-years lost are 21.916. A country without those data takes the median VSL of its World Bank region (41 countries), or the global median where the region has none (2). 207 have a direct estimate. <code>vsl_with_age_statistic</code> changes only that term of the shared panel, which landslide mitigation still reads with the median age. The workbook’s own <code>VSL</code> column, whose fill is the mean of its country values, no longer prices anything. The run reports how far the panel departs from it, and <code>verify_global_average_fill</code> still asserts that workbook rule at rtol 1e-9 so a changed workbook cannot slip by unnoticed.</p>
 </section>
 <section id="valuation" class="level2">
 <h2 class="anchored" data-anchor-id="valuation">Valuation</h2>
 <p><code>air_quality_benefits</code> recomputes both products from the workbook’s own columns:</p>
 <p><span class="math display">\[\text{air filtration GEP} = \text{Dep\_Deaths} \times \text{VSL}, \qquad
 \text{sandstorm prevention GEP} = \text{Dust\_Deaths} \times \text{VSL}\]</span></p>
-<p>The tests hold that recomputation to the workbook’s own benefit columns. The deposition total, $17.81bn, is the manuscript’s air-filtration number.</p>
+<p>Priced at the workbook’s own <code>VSL</code> column, the tests hold that recomputation to the workbook’s benefit columns exactly. That deposition total, $17.81bn, is the manuscript’s air-filtration number. The account prices at the shared panel with the elderly age instead, which gives $12.61bn for deposition and $365.11bn for dust. At the panel’s median age the two are $11.50bn and $309.70bn, and the run logs both. On the previous panel (PPP GDP, the $9,876,237 EPA update) the elderly-age totals were $19.32bn and $686.86bn. The anchor accounts for +0.24% of the change and the GDP series for the rest.</p>
+<p>No share is taken out for human inputs (λ = 1), as the write-up states. Each channel’s deaths are measured against a counterfactual without the ecosystem’s contribution, barren land for dust and no deposition for filtration, so the whole value is attributed to nature.</p>
 </section>
 <section id="joining-to-countries" class="level2">
 <h2 class="anchored" data-anchor-id="joining-to-countries">Joining to countries</h2>
 <p><code>air_quality_gep_by_country</code> joins the workbook onto the r250 ids by position, because both the workbook and the reference order are the r250 geopackage in row order and the workbook’s FID is the geopackage feature id. The join refuses to proceed unless the row counts match and at least <code>AIR_FILTRATION_MIN_NAME_MATCHES</code> names are identical. 199 of 250 names are identical, and the rest differ only in sovereign versus territory naming of the same rows.</p>
+</section>
+<section id="coverage" class="level2">
+<h2 class="anchored" data-anchor-id="coverage">Coverage</h2>
+<p>The published table is one row for each of the account’s 250 countries, base year 2019, in constant 2019 USD. Of the 250, 197 carry a value and 53 are missing, in both channels: the countries and territories the authors state they could not estimate for missing air-quality model data. The workbook stores them as zero deaths in both channels. They publish as missing because the authors state these places were not estimated, and a zero would read as a measurement. The list is staged as <code>air_filtration_not_estimated.csv</code> and checked against the workbook row by row, so it cannot blank a measured value. A zero means the computation returned zero. A missing row means the data to compute one is absent.</p>
 </section>
 <section id="inputs" class="level2">
 <h2 class="anchored" data-anchor-id="inputs">Inputs</h2>
 <p>From <code>es_parameters.csv</code>, scoped to the <code>air_filtration</code> service:</p>
 <ul>
 <li><code>air_filtration_workbook_path</code>, the committed per-country workbook, with a <code>_source_note</code> row recording that it comes from the drive’s air filtration folder rather than a public URL.</li>
+<li><code>air_filtration_vsl_path</code>, the shared VSL panel, with its <code>_source</code> row.</li>
+<li><code>air_filtration_age_structure_path</code>, the authors’ 2019 single-year age structure, with its <code>_source</code> row, and <code>air_filtration_elderly_age_percentile</code>, 75.</li>
+<li><code>air_filtration_genc_correspondence_path</code>, the age file’s 227 GENC codes against the r250 countries.</li>
+<li><code>air_filtration_not_estimated_path</code>, the 53 countries the source did not estimate, with its <code>_source</code> row tying the list to this workbook version.</li>
 </ul>
-<p><code>reference/r250_gpkg_order.csv</code> ships inside the module and supplies the row order the positional join checks against.</p>
+<p><code>r250_gpkg_order.csv</code>, beside the workbook in the service’s base-data folder, supplies the row order the positional join checks against.</p>
 </section>
 <section id="output" class="level2">
 <h2 class="anchored" data-anchor-id="output">Output</h2>
@@ -4389,17 +4403,20 @@ window.Quarto = {
 <section id="method-constants" class="level2">
 <h2 class="anchored" data-anchor-id="method-constants">Method constants</h2>
 <ul>
-<li><code>AIR_FILTRATION_VSL_USA = 9_900_000</code>, the US anchor VSL the documented method starts from.</li>
+<li><code>AIR_FILTRATION_VSL_USA = 9_900_000</code>, the US anchor of the workbook’s documented method (<code>vsl.R</code>), used only by the transparency port. The account’s anchor is the shared panel’s US row, also $9.9 million.</li>
 <li><code>AIR_FILTRATION_MIN_NAME_MATCHES = 190</code>, the sanity floor under the positional join.</li>
 </ul>
 </section>
 <section id="taken-as-given" class="level2">
 <h2 class="anchored" data-anchor-id="taken-as-given">Taken as given</h2>
-<p>The science behind the avoided-death columns, a coupled set of process-based emissions models, Global InMAP and health impacts as the appendix describes it, is not rebuildable here and is adopted as published. The valuation layer on top of it is rebuilt and verified against the workbook exactly.</p>
+<p>The science behind the avoided-death columns, a coupled set of process-based emissions models, Global InMAP and health impacts as the appendix describes it, is not rebuildable here and is adopted as published. The valuation arithmetic on top of it is rebuilt and reproduces the workbook exactly at the workbook’s own VSL. The published values use the shared panel’s VSL instead.</p>
 </section>
 <section id="what-is-open" class="level2">
 <h2 class="anchored" data-anchor-id="what-is-open">What is open</h2>
-<p>The VSL build behind the workbook. The folder’s <code>vsl.R</code> and its raw CSVs document a US-anchored, GDP- and life-years-adjusted method, and <code>gdp_adjusted_vsl</code> ports that method for transparency, scaling the US VSL per life-year lost by GDP and applying it to each country’s own life expectancy minus median age. Run against the committed raw data it does not reproduce the workbook’s VSL column, which points to a different data vintage. That vintage gap is a named ask.</p>
+<p>The VSL build behind the workbook. The drive folder’s earlier <code>vsl.R</code> and its raw CSVs document a US-anchored, GDP- and life-years-adjusted method, and <code>gdp_adjusted_vsl</code> ports that method for transparency, scaling the US VSL per life-year lost by GDP and applying it to each country’s own life expectancy minus median age. Run against the committed raw data it does not reproduce the workbook’s VSL column, which points to a different data vintage. That vintage gap remains a provenance question, and pricing no longer depends on it.</p>
+<p>The age data. The archive does not name the age structure’s source. The write-up names the US Census International Database, and the file’s layout matches its export, while the panel’s life expectancy is UN World Population Prospects.</p>
+<p>The VSL itself. The authors’ write-up anchors on a US VSL of $9.9 million for 2020 and measures life-years lost from the 75th percentile of the age distribution, with life expectancy and GDP from the CIA World Factbook and ages from the US Census International Database. Their updated code of 29 October 2026 (<code>clean_pyramid.R</code> and <code>vsl.R</code>) uses that 75th-percentile age, and so does the account. The account keeps the shared panel’s anchor ($9.9 million in 2019 dollars), life expectancy (UN World Population Prospects 2024) and GDP (World Bank, constant 2015 US$), so its VSL is not the authors’ VSL. William Sidemo Holm wrote on 2 November 2026 that he is asking the authors to move their own GDP to market exchange rates. The authors’ VSL table is reproduced only on their own inputs, in the tests. A tracked edit in the write-up, not yet accepted, describes the panel’s regional and global median fills and its 2019 dollars.</p>
+<p>Central African Republic. Its 2019 life expectancy is 31.53 years in UN World Population Prospects 2024, the panel’s source (WDI <code>SP.DYN.LE00.IN</code> gives the same figure), 21.5 years below the next lowest country and between 52.30 in 2018 and 50.60 in 2020. Its 75th-percentile age is 33, as in the authors’ own <code>age_75.csv</code>. The life-years lost are therefore -1.47 and its VSL is negative, -$4,370.77, so both channels publish a negative value (-$30,894.87 and -$1,224,459.19). The authors’ own code reads the World Factbook’s 56.4 years and gives $120,035.75. The value is left as computed until a rule for life expectancy below the elderly age is set.</p>
 
 
 </section>

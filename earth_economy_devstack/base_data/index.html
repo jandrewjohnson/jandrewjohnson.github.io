@@ -110,6 +110,10 @@ ul.task-list li input[type="checkbox"] {
  <span class="dropdown-text">Publications</span></a>
   </li>  
         <li>
+    <a class="dropdown-item" href="../../research/presentations.html">
+ <span class="dropdown-text">Presentations</span></a>
+  </li>  
+        <li>
     <a class="dropdown-item" href="../../books/index.html">
  <span class="dropdown-text">Books</span></a>
   </li>  
@@ -160,7 +164,7 @@ ul.task-list li input[type="checkbox"] {
  <span class="dropdown-text">SEALS</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../../global_invest/index.html">
+    <a class="dropdown-item" href="../../global_invest/index.qmd">
  <span class="dropdown-text">Global InVEST</span></a>
   </li>  
     </ul>
@@ -532,8 +536,10 @@ ul.task-list li input[type="checkbox"] {
 <ul>
 <li><strong><code>pyramids</code></strong>: the canonical <code>ha_per_cell_&lt;rung&gt;sec.tif</code> grids the POG system is built on.</li>
 <li><strong><code>lulc</code></strong>: land-use and land-cover time series, starting with the ESA CCI / C3S annual maps.</li>
+<li><strong><code>cartographic</code></strong>: the region boundaries the devstack aggregates to (ee_r264, eemarine_r566) as zone-id POGs, correspondence geopackages and tables.</li>
+<li><strong><code>osm</code></strong>: OpenStreetMap extracts, one folder per region (a country from the ee_r264 set, or any administrative boundary such as a city). Each region holds three tiers: <code>theme_vectors/</code>, the lossless cut of every OSM feature into 47 themed GeoPackages with a class, subclass and ISIC section per feature; <code>product_vectors/</code>, ten single-geometry layers merged from the themes (facilities, buildings, land cover, boundaries, settlements, transport, water and utility networks); and <code>derived_rasters/</code>, presence, distance and density POGs. Built by <code>linneabean.osm</code> from the openplanetdata.com planet GeoParquet; the pipeline is the run file <code>osm/osm_base_data_ingestion.py</code>, with one scenario row per region. Rwanda and Saint Paul, Minnesota so far.</li>
 </ul>
-<p>More of the local store (<code>cartographic</code>, <code>gtappy</code>, <code>luh2</code>, <code>iams</code>, <code>crops</code>, <code>soil</code>, <code>seals</code>, <code>global_invest</code>, <code>gtap_invest</code>, <code>invest_sample_data</code>) is published as each folder gets its ingestion script. Within these, files follow the EE Spec naming and organization rules in <a href="../../earth_economy_devstack/conventions.html">Conventions</a>, so a ref path is predictable from what the data is.</p>
+<p>More of the local store (<code>gtappy</code>, <code>luh2</code>, <code>iams</code>, <code>crops</code>, <code>soil</code>, <code>seals</code>, <code>global_invest</code>, <code>gtap_invest</code>, <code>invest_sample_data</code>) is published as each folder gets its ingestion script. Within these, files follow the EE Spec naming and organization rules in <a href="../../earth_economy_devstack/conventions.html">Conventions</a>, so a ref path is predictable from what the data is.</p>
 </section>
 <section id="how-data-get-in" class="level2">
 <h2 class="anchored" data-anchor-id="how-data-get-in">How data get in</h2>

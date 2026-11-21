@@ -4173,6 +4173,10 @@ window.Quarto = {
  <span class="dropdown-text">Publications</span></a>
   </li>  
         <li>
+    <a class="dropdown-item" href="../../../research/presentations.html">
+ <span class="dropdown-text">Presentations</span></a>
+  </li>  
+        <li>
     <a class="dropdown-item" href="../../../books/index.html">
  <span class="dropdown-text">Books</span></a>
   </li>  
@@ -4223,7 +4227,7 @@ window.Quarto = {
  <span class="dropdown-text">SEALS</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../../../global_invest/index.html">
+    <a class="dropdown-item" href="../../../global_invest/index.qmd">
  <span class="dropdown-text">Global InVEST</span></a>
   </li>  
     </ul>
@@ -4325,9 +4329,9 @@ window.Quarto = {
   <li><a href="#valuation" id="toc-valuation" class="nav-link" data-scroll-target="#valuation">Valuation</a></li>
   <li><a href="#inputs" id="toc-inputs" class="nav-link" data-scroll-target="#inputs">Inputs</a></li>
   <li><a href="#output" id="toc-output" class="nav-link" data-scroll-target="#output">Output</a></li>
-  <li><a href="#method-constants" id="toc-method-constants" class="nav-link" data-scroll-target="#method-constants">Method constants</a></li>
+  <li><a href="#checks" id="toc-checks" class="nav-link" data-scroll-target="#checks">Checks</a></li>
   <li><a href="#taken-as-given" id="toc-taken-as-given" class="nav-link" data-scroll-target="#taken-as-given">Taken as given</a></li>
-  <li><a href="#what-is-open" id="toc-what-is-open" class="nav-link" data-scroll-target="#what-is-open">What is open</a></li>
+  <li><a href="#limitations" id="toc-limitations" class="nav-link" data-scroll-target="#limitations">Limitations</a></li>
   </ul>
 </nav>
     </div>
@@ -4353,50 +4357,65 @@ window.Quarto = {
 </header>
 
 
-<p>Water quality, or water purification, is valued as the nutrient retention ecosystems provide, priced at what it would cost to treat the same load. Two nutrients are carried, nitrogen and phosphorus, for the base year 2019. The price convention recorded in <code>es_config.csv</code> reads <code>treatment cost (intl dollars question open)</code>, which names the open item on the currency below.</p>
+<p>Water quality, or water purification, is valued as the nutrient retention ecosystems provide, priced at what it would cost to treat the same load. Two nutrients are carried, nitrogen and phosphorus, for the base year 2019, in 2019 US dollars. The calculation follows the authors’ current write-up and ports their Stata script, <code>analysis.do</code>, step by step.</p>
 <section id="quantity" class="level2">
 <h2 class="anchored" data-anchor-id="quantity">Quantity</h2>
-<p>Retained nutrient in kilograms, restricted to the share of water that reaches domestic use:</p>
+<p>Retained nutrient in kilograms, allocated to domestic use:</p>
 <p><span class="math display">\[
 \text{EstimatedRetention (kg)} = \text{TotalRetention (kg)} \times \text{DomesticWaterUseFraction}
 \]</span></p>
-<p>The domestic-water-use fraction is the AQUASTAT share. The total retention figures come from an NDR-style estimation upstream.</p>
+<p>The domestic-water-use fraction is the AQUASTAT domestic share of withdrawals. It is an allocation proxy: it does not show that the retained load would otherwise reach domestic supply. The total retention figures come from an InVEST NDR estimation upstream. A negative retention estimate is treated as missing and a true zero is kept, so a country with a negative estimate for either nutrient carries no value.</p>
 </section>
 <section id="price" class="level2">
 <h2 class="anchored" data-anchor-id="price">Price</h2>
-<p>The treatment cost per kg of the nutrient, the committed table’s <code>&lt;nutrient&gt;_Price(usd)</code> column.</p>
+<p>The authors collected treatment and avoided-treatment costs per kg of nitrogen and phosphorus from the literature: 32 observations once converted, 17 for nitrogen and 15 for phosphorus. Each is brought to US dollars per kg at the 2019 price level. Reported units go to kg. A price reported in US dollars goes to local currency at the observation year’s World Bank exchange rate, and a price reported in euro by a country outside the euro goes to local currency through the euro’s own dollar rate. The World Bank GDP deflator moves the local-currency price to the 2019 price level. The Estonian, Latvian and Lithuanian observations are reported in euro for 2008, before those countries adopted it. Each goes to its old currency through the euro’s dollar rate in 2008, is deflated there, and returns to euro at the old-currency-per-euro rate of the year before adoption. The 2019 exchange rate then gives US dollars.</p>
+<p>The observations are pooled in one benefit-transfer regression:</p>
+<p><span class="math display">\[
+\ln(\text{price}) = b_0 + b_\text{gdppc} \ln(\text{GDP per capita}_{2019}) + b_p \cdot \text{phosphorus}
+\]</span></p>
+<p>Each country’s price is the conditional median, <span class="math inline">\(\exp\)</span> of the fitted value at its 2019 GDP per capita, with the phosphorus term for phosphorus. On the staged inputs the fit gives <span class="math inline">\(b_0 = -3.6374\)</span>, <span class="math inline">\(b_\text{gdppc} = 0.5903\)</span> and <span class="math inline">\(b_p = 1.0099\)</span>, as in the authors’ log. A country with no 2019 GDP per capita has no price.</p>
 </section>
 <section id="valuation" class="level2">
 <h2 class="anchored" data-anchor-id="valuation">Valuation</h2>
 <p><span class="math display">\[
-\text{ServiceValue (USD)} = \text{EstimatedRetention (kg)} \times \text{Price (USD/kg)}
+\text{GEP} = \text{price}_N \times N + \text{price}_P \times P
 \]</span></p>
-<p><code>element_service_values</code> recomputes both identities per nutrient and compares them against the committed columns at rtol 1e-9, raising if either breaks. <code>water_quality_gep_by_country</code> sums the two nutrients into <code>water_quality_gep_usd</code> and joins the result onto the country list, then attaches the committed international-dollar column beside it.</p>
+<p>with <span class="math inline">\(N\)</span> and <span class="math inline">\(P\)</span> the estimated retention after the negative estimates are set to missing. The sum is missing when either term is.</p>
 </section>
 <section id="inputs" class="level2">
 <h2 class="anchored" data-anchor-id="inputs">Inputs</h2>
-<p>From <code>es_parameters.csv</code>, scoped to the <code>water_quality</code> service:</p>
+<p>From <code>es_parameters.csv</code>, scoped to the <code>water_quality</code> service, all in <code>global_invest/water_quality/price_transfer/</code> (provenance in its README):</p>
 <ul>
-<li><code>water_quality_retention_path</code>, the per-country retention estimates carrying the total retention, the domestic-water-use fraction, the prices and the committed intermediate columns the recomputation is checked against.</li>
-<li><code>water_quality_international_path</code>, the final accounting table in international dollars.</li>
+<li><code>water_quality_retention_path</code>, the per-country retention estimates (total, domestic share, estimated).</li>
+<li><code>water_quality_raw_prices_path</code>, the authors’ raw cost observations.</li>
+<li><code>water_quality_gdp_deflator_path</code>, <code>water_quality_exchange_rate_path</code> and <code>water_quality_gdp_per_capita_path</code>, the three World Bank series the script reads.</li>
+<li><code>water_quality_reference_gep_path</code>, the authors’ exported table, which the tests reproduce.</li>
 </ul>
 </section>
 <section id="output" class="level2">
 <h2 class="anchored" data-anchor-id="output">Output</h2>
-<p><code>gep_calculation</code> writes <code>gep_by_country_base_year.csv</code> into its own task directory, holding the r250 identifiers and attributes, <code>year</code>, <code>nitrogen_gep_usd</code>, <code>phosphorus_gep_usd</code>, <code>water_quality_gep_usd</code> and <code>water_quality_gep</code>. Both totals are logged, the market-USD sum and the international-dollar sum.</p>
+<p><code>gep_calculation</code> writes <code>gep_by_country_base_year.csv</code> into its own task directory, holding the r250 identifiers and attributes, <code>year</code>, the two prices per kg, the retention used, each nutrient’s value and <code>water_quality_gep</code>, their sum. The log records the regression’s coefficients and the number of observations.</p>
 </section>
-<section id="method-constants" class="level2">
-<h2 class="anchored" data-anchor-id="method-constants">Method constants</h2>
-<p><code>WATER_QUALITY_NUTRIENTS = (&#39;n&#39;, &#39;p&#39;)</code> names the two nutrients and drives the column lookups.</p>
+<section id="checks" class="level2">
+<h2 class="anchored" data-anchor-id="checks">Checks</h2>
+<p>The port reproduces the authors’ exported table on all 250 countries: identical missing values (178 valued, 10 zero, 62 missing), prices within 2e-6 relative (the script stores them in single precision) and the same total to 1e-7. <code>water_purification_gep</code> raises if an estimated retention stops equalling its total times the domestic fraction.</p>
 </section>
 <section id="taken-as-given" class="level2">
 <h2 class="anchored" data-anchor-id="taken-as-given">Taken as given</h2>
-<p>The retention totals themselves. The folder carries the committed calculation but no script, so the NDR-style estimation behind <code>TotalRetention(kg)</code> is adopted as produced.</p>
+<p>The retention totals. The authors’ folder carries the InVEST NDR outputs but no script or run log for them, so the InVEST version and the units of the retention rasters are not established here.</p>
 </section>
-<section id="what-is-open" class="level2">
-<h2 class="anchored" data-anchor-id="what-is-open">What is open</h2>
-<p>The final accounting output is expressed in 2019 international dollars, per the drive’s method note, and that conversion stage is not identified. It is not the plain sum of the USD components, with per-country ratios reaching about 11 times. The single-factor XR over PPP hypothesis was tested against the WDI series and rejected, missing by a median of 36 percent. The harmonisation appears to use per-source-year cost inputs the folder does not carry. The committed international-dollar values are therefore carried as the provisional account column, and the conversion script with its inputs is the ask.</p>
-<p>This also raises a cross-cutting question flagged on the deck. Every other service in the account values in 2019 market USD.</p>
+<section id="limitations" class="level2">
+<h2 class="anchored" data-anchor-id="limitations">Limitations</h2>
+<ul>
+<li>The regression rests on 32 observations, and 18 of them come from one report’s four values (Gren 2008, the lower bounds of its sewage-treatment cost ranges). Its R² is 0.156, and the income and phosphorus coefficients have p-values of 0.106 and 0.095.</li>
+<li>Two of the three Chinese nitrogen observations price ammonia nitrogen, not total nitrogen: Ouyang 2020 (NH-N, from the NDRC treatment costs) and Li 2025 (“the cost of ammonia nitrogen purification is 7910 CNY/t”). The retention they are applied to is total nitrogen.</li>
+<li>The third, Li 2024 (Tonglu County, 2021), enters as a nitrogen price of 9,572.92 CNY/t. In that paper 9,572.92 CNY/t is the treatment cost of COD (chemical oxygen demand), and its ammonia-nitrogen cost is 8,000 CNY/t. Measured with this pipeline, 8,000 in its place gives a total 0.65% lower, and dropping the row gives one 6.8% higher. The observation stays as the authors entered it until they correct it.</li>
+<li>The value adds the nitrogen and phosphorus terms. That is valid only if the two unit costs are incremental and pollutant-specific. Gren 2008, the source of 18 of the 32 observations, lists increased cleaning at sewage treatment plants among the measures that affect both nutrients, costed as annualised investment, and the report does not state how a shared investment is split between its per-kg nitrogen and per-kg phosphorus costs. Whether the sum counts shared treatment spending twice is therefore not established.</li>
+<li>The prices are treatment and avoided-treatment costs. A reviewer’s comment linked from the write-up suggests constructed wetlands as a lower-cost replacement, which would put the replacement cost below these prices.</li>
+<li>The domestic share allocates retention to domestic use as a proxy. It is not a measured delivery of the retained load to domestic supply.</li>
+<li>Which retention definition produced the 2019 table is not established: the committed code takes the base run’s load minus export, while the write-up describes the difference in export between a scenario and the baseline.</li>
+<li>Earlier versions of this account priced retention at the committed table’s per-country prices and kept negative estimates. That construction is superseded by the authors’ current method.</li>
+</ul>
 
 
 </section>

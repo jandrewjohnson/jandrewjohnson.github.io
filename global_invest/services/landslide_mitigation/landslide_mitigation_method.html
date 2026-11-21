@@ -139,6 +139,10 @@ window.Quarto = {
  <span class="dropdown-text">Publications</span></a>
   </li>  
         <li>
+    <a class="dropdown-item" href="../../../research/presentations.html">
+ <span class="dropdown-text">Presentations</span></a>
+  </li>  
+        <li>
     <a class="dropdown-item" href="../../../books/index.html">
  <span class="dropdown-text">Books</span></a>
   </li>  
@@ -189,7 +193,7 @@ window.Quarto = {
  <span class="dropdown-text">SEALS</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../../../global_invest/index.html">
+    <a class="dropdown-item" href="../../../global_invest/index.qmd">
  <span class="dropdown-text">Global InVEST</span></a>
   </li>  
     </ul>
@@ -294,6 +298,7 @@ window.Quarto = {
   <li><a href="#fatalities-given-a-landslide" id="toc-fatalities-given-a-landslide" class="nav-link" data-scroll-target="#fatalities-given-a-landslide">Fatalities given a landslide</a></li>
   <li><a href="#prediction-and-avoided-mortality" id="toc-prediction-and-avoided-mortality" class="nav-link" data-scroll-target="#prediction-and-avoided-mortality">Prediction and avoided mortality</a></li>
   <li><a href="#valuation" id="toc-valuation" class="nav-link" data-scroll-target="#valuation">Valuation</a></li>
+  <li><a href="#what-the-account-reports" id="toc-what-the-account-reports" class="nav-link" data-scroll-target="#what-the-account-reports">What the account reports</a></li>
   <li><a href="#what-the-module-does-not-do" id="toc-what-the-module-does-not-do" class="nav-link" data-scroll-target="#what-the-module-does-not-do">What the module does not do</a></li>
   <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
   </ul>
@@ -324,7 +329,7 @@ window.Quarto = {
 <section id="purpose" class="level2">
 <h2 class="anchored" data-anchor-id="purpose">Purpose</h2>
 <p>Value the deaths that forest root cohesion averts by holding hillslopes together. The service is computed as a difference between two runs of the same model on the same grid: one in which forest roots reinforce the soil as the land-cover map says they do, and one in which root cohesion is removed entirely. Everything else – terrain, soil, rainfall, population, roads, and the fitted statistical models – is identical between the two, so the difference in predicted deaths is attributable to root reinforcement alone.</p>
-<p>This note describes what the code in <code>global_invest/landslide_mitigation/</code> does. The science is a fold of <code>m-braaksma/landslide_mitigation</code> v0.2.0 (folded 2026-08-16); the arithmetic lives in <code>landslide_mitigation_chain.py</code> as pure functions, the raster drivers in <code>landslide_mitigation_functions.py</code>, and the pipeline in <code>landslide_mitigation_tasks.py</code>.</p>
+<p>This note describes what the code in <code>global_invest/landslide_mitigation/</code> does. The death calculation is a fold of <code>m-braaksma/landslide_mitigation</code> v0.2.0 (folded 2026-08-16). The authors’ current release is v0.2.1 (14 September 2026), and the account prices the deaths with its value-of-life panel (see Valuation). The arithmetic lives in <code>landslide_mitigation_functions.py</code> as pure functions, and the pipeline and raster drivers in <code>landslide_mitigation_tasks.py</code>.</p>
 </section>
 <section id="grid-and-inputs" class="level2">
 <h2 class="anchored" data-anchor-id="grid-and-inputs">Grid and inputs</h2>
@@ -478,10 +483,17 @@ E[\text{deaths} \mid \text{landslide}] \;=\;
 <section id="valuation" class="level2">
 <h2 class="anchored" data-anchor-id="valuation">Valuation</h2>
 <p>Avoided deaths are priced at the <strong>value of a statistical life</strong>, per country, in 2019 constant USD to match the rest of GEP.</p>
-<p>The default schedule is the staged EPA life-years-lost panel (<code>landslide_mitigation_vsl_panel_path</code>): EPA’s adopted $7.9M (2008 USD) carried to $9,876,237 at 2019 by CPI and real-income growth at elasticity 0.4, transferred to each country by the ratio of GDP per capita (PPP) times life years lost, with World Bank region-median and global-median fallbacks. All 250 account countries are covered (199 direct, 49 region, 2 global) and each row records its tier in a <code>vsl_source</code> column.</p>
+<p>The default schedule is the account’s shared life-years-lost panel (<code>landslide_mitigation_vsl_panel_path</code>, <code>vsl_2026_11</code>): a US anchor of <span class="math inline">\(9.9M in 2019 USD,
+transferred to each country by the ratio of GDP per capita (World Bank `NY.GDP.PCAP.KD`, constant
+2015 US\)</span>, 2019) times life years lost (UN World Population Prospects 2024 life expectancy minus median age), at income elasticity 1, with World Bank region-median and global-median fallbacks. That is the authors’ v0.2.1 construction with the two changes Matt Braaksma’s email of 30 October 2026 states: the fixed $9.9M anchor in place of EPA’s $7.9M (2008 USD) carried to <span class="math inline">\(9,876,237, and
+non-PPP GDP in place of PPP. "Constant US\)</span>” is read as <code>NY.GDP.PCAP.KD</code>, because his updated code is not public. All 250 account countries are covered (207 direct, 41 region, 2 global) and each row records its tier in a <code>vsl_source</code> column. The v0.2.1 panel stays staged in <code>vsl_2026_09</code>.</p>
 <p>Blanking that parameter row recovers the OECD schedule. There, countries with a published OECD country estimate take it directly; the published figures are 2022 USD with a power-of-ten multiplier, scaled up and deflated to 2019 by the PMPRB CPI-based cumulative price-adjustment factor of 1.050. Countries without a direct estimate take their income group’s figure from Table 6.1 of OECD (2025), <em>Mortality Risk Valuation in Policy Assessment</em>: 7.1 USD million for high-income OECD, 7.9 for high-income non-OECD, and 1.1 for the upper-middle, lower-middle and low-income groups; a row whose income group is unclassified takes the global figure of 2.7 USD million, deflated the same way. The run logs the OECD-priced total beside the panel-priced one, so the two schedules stay comparable.</p>
 <p>The per-country values are joined onto the EE r264 correspondence and rasterized onto the 1km grid, so every pixel carries its country’s VSL. The service’s value raster is the avoided-death raster times the VSL raster, and country totals are the zonal sums of both rasters over the correspondence polygons.</p>
-<p>Note that the r264 correspondence splits large countries into sub-regions. Each sub-region carries its country’s ISO3 and therefore its national VSL, which is what the rasterization needs; a one-row-per-country table has to sum the sub-regions back together, which is what the results report does.</p>
+<p>Note that the r264 correspondence splits large countries into sub-regions. Each sub-region carries its country’s ISO3 and therefore its national VSL, which is what the rasterization needs. The country table sums the sub-regions back together in <code>gep_calculation</code> (<code>country_values_from_zonal</code>).</p>
+</section>
+<section id="what-the-account-reports" class="level2">
+<h2 class="anchored" data-anchor-id="what-the-account-reports">What the account reports</h2>
+<p>The default GEP run does not recompute the rasters. <code>gep_calculation</code> reads the zonal table of the v0.2.0 port’s cluster run (21 August 2026, staged as <code>landslide_zonal_statistics_path</code>), prices its avoided deaths at the shared panel and sums the r264 sub-regions to countries. A sub-region with no valid pixel has no estimate: every cell it touches is near-flat, lacks an input or lies outside the grid. It is left missing before the sum, so a country with no valid pixel anywhere is missing, not zero. On the staged table this gives $288,315,488.73 in 2019 USD, with 227 countries valued, 6 measured zeros (valid pixels and no avoided deaths) and 17 missing.</p>
 </section>
 <section id="what-the-module-does-not-do" class="level2">
 <h2 class="anchored" data-anchor-id="what-the-module-does-not-do">What the module does not do</h2>
@@ -489,7 +501,8 @@ E[\text{deaths} \mid \text{landslide}] \;=\;
 <li>The stability model is static: one specific discharge from a climatological rainfall normal, not an event-based or seasonal hydrology.</li>
 <li>Rainfall enters the hazard model as the annual maximum daily total, so hazard is a per-pixel-year probability, not a per-storm one.</li>
 <li>Transmissivity units are flagged as unverified in the code and have not been checked against the HiHydroSoil documentation here.</li>
-<li>The module has been run end to end once on the cluster, but its numbers have not been replicated against a machine-readable v0.2.0 output from the author, so they remain provisional.</li>
+<li>The death calculation has been run end to end once on the cluster, as the v0.2.0 port. Against the authors’ v0.2.1 table it gives 570.66 avoided deaths to their 632.02 (9.7% fewer), and $657,753,718.76 to their $707,155,816 at their v0.2.1 value-of-life panel. The gap is not yet isolated: the port reads raw inputs where v0.2.1 reads the submitted base-data files. The numbers remain provisional.</li>
+<li>The prevalence behind the case-control intercept correction counts event pixels, marked only where a pixel centre lies within an event’s accuracy radius, while the cases are one per pixel holding an event point. The two counts differ by about 2.5-fold. Whether they should use the same eligibility rules, and the effect on hazard, deaths and value, have not been established. The authors’ code does the same. This is a question for the authors, and the code is unchanged.</li>
 </ul>
 </section>
 <section id="references" class="level2">

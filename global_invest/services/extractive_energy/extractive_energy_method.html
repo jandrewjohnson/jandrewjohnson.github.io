@@ -4034,6 +4034,10 @@ vertical-align: -.125em;
  <span class="dropdown-text">Publications</span></a>
   </li>  
         <li>
+    <a class="dropdown-item" href="../../../research/presentations.html">
+ <span class="dropdown-text">Presentations</span></a>
+  </li>  
+        <li>
     <a class="dropdown-item" href="../../../books/index.html">
  <span class="dropdown-text">Books</span></a>
   </li>  
@@ -4084,7 +4088,7 @@ vertical-align: -.125em;
  <span class="dropdown-text">SEALS</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../../../global_invest/index.html">
+    <a class="dropdown-item" href="../../../global_invest/index.qmd">
  <span class="dropdown-text">Global InVEST</span></a>
   </li>  
     </ul>
@@ -4216,18 +4220,21 @@ vertical-align: -.125em;
 <p>Extractive energy provision covers natural gas, coal and petroleum. The account values it as the resource rent each country earns from extraction, read from the World Bank’s Changing Wealth of Nations 2024 package at the GEP base year of 2019.</p>
 <section id="quantity-and-price" class="level2">
 <h2 class="anchored" data-anchor-id="quantity-and-price">Quantity and price</h2>
-<p>There is no separate quantity step and no separate price step. CWoN reports the rent itself, in current USD per country per year, so the module reads that number and carries it through. The price convention recorded for this service in <code>es_config.csv</code> is <code>resource rent</code>.</p>
+<p>For gas and oil the quantity is CWoN’s production (TJ of gas, barrels of oil) and the price is CWoN’s unit rent in current USD per unit. The rent is their product, as CWoN computes it. For coal the module takes CWoN’s published rent. CWoN builds coal rent as thermal plus metallurgical plus brown coal, each priced from mine-level prices and costs by coal type, and the package ships those inputs for no coal type. The price convention recorded for this service in <code>es_config.csv</code> is <code>resource rent</code>.</p>
 </section>
 <section id="valuation" class="level2">
 <h2 class="anchored" data-anchor-id="valuation">Valuation</h2>
-<p><code>fuel_rent_by_country_from_cwon</code> takes one CWoN table and returns one row per country holding the <code>YR&lt;year&gt;</code> column at the requested year. The CWoN tables are wide, keyed on <code>countrycode</code> with World Bank codes that match <code>iso3_r250_label</code> directly, Kosovo included as XKX.</p>
-<p><code>extractive_energy_gep_from_cwon</code> runs that read once per fuel and sums the three components with <code>min_count=1</code>. A country absent from one fuel’s table stays NaN in that component and still receives a service total from the components that do exist, so a country with only coal is a coal country rather than a missing one. Components sum by the same commodity convention that extractive materials provision uses.</p>
+<p><code>fuel_rent_from_production_and_unit_rent</code> computes gas or oil rent at the requested year. It matches the production and unit-rent tables on <code>countrycode</code>, one to one, and multiplies. A country missing either input has no rent, and a zero in either is a zero rent, because CWoN floors negative unit rents at zero. Nothing is filled. A table carrying another series label, or repeating a country code, is refused. The CWoN tables are wide, keyed on <code>countrycode</code> with World Bank codes that match <code>iso3_r250_label</code> directly, Kosovo included as XKX.</p>
+<p><code>fuel_rent_by_country_from_cwon</code> reads coal’s published rent at the requested year. <code>compare_with_published_rent</code> checks the computed gas and oil rent against CWoN’s published <code>&lt;fuel&gt;_rent_cd</code>. In 2019 they agree in every country, 98 for gas and 99 for oil, with the same missing countries and relative differences below 2e-16.</p>
+<p><code>extractive_energy_gep_from_cwon</code> joins the three components to the r250 countries, one to one, and refuses a valued country code with no r250 row. It sums the components with <code>min_count=1</code>. A country absent from one fuel’s table stays NaN in that component and still receives a service total from the components that do exist, so a country with only coal is a coal country rather than a missing one. Components sum by the same commodity convention that extractive materials provision uses.</p>
 </section>
 <section id="inputs" class="level2">
 <h2 class="anchored" data-anchor-id="inputs">Inputs</h2>
 <p>From <code>es_parameters.csv</code>, all scoped to the <code>extractive_energy</code> service:</p>
 <ul>
-<li><code>extractive_energy_cwon_gas_path</code>, <code>extractive_energy_cwon_coal_path</code> and <code>extractive_energy_cwon_oil_path</code>, the Stata rent tables the valuation computes from. Each carries a <code>_source_url</code> row pointing at the World Bank reproducibility archive and a <code>_source_archive_member</code> row naming the file inside it, under <code>Reproducibility package/Output/Latest/</code>.</li>
+<li><code>extractive_energy_cwon_{gas,oil}_production_path</code> and <code>extractive_energy_cwon_{gas,oil}_unit_rent_path</code>, the Stata production and unit-rent tables the gas and oil rent is computed from.</li>
+<li><code>extractive_energy_cwon_gas_path</code>, <code>extractive_energy_cwon_coal_path</code> and <code>extractive_energy_cwon_oil_path</code>, the Stata published rent tables: coal’s is the valuation, and gas’s and oil’s are the check.</li>
+<li>Each Stata table carries a <code>_source_url</code> row pointing at the World Bank reproducibility archive and a <code>_source_archive_member</code> row naming the file inside it, under <code>Reproducibility package/Output/Latest/</code>.</li>
 <li><code>extractive_energy_gas_path</code>, <code>extractive_energy_coal_path</code> and <code>extractive_energy_oil_path</code>, the three committed per-country CSVs from the consortium drive, kept as the replication anchor.</li>
 </ul>
 <p>The shared country references come from <code>initialize_country_paths</code>, which publishes the r264 correspondence and loads <code>p.df_countries</code>.</p>
@@ -4243,11 +4250,12 @@ vertical-align: -.125em;
 </section>
 <section id="taken-as-given" class="level2">
 <h2 class="anchored" data-anchor-id="taken-as-given">Taken as given</h2>
-<p>The CWoN rent estimation is upstream science and is used as published.</p>
+<p>CWoN’s production and unit-rent estimates for gas and oil, and its coal rent estimation, are upstream science and are used as published.</p>
 </section>
 <section id="what-is-open" class="level2">
 <h2 class="anchored" data-anchor-id="what-is-open">What is open</h2>
 <p>The eight duplicate rows are a name-join artefact that counts the source countries twice, and for Kosovo it overrides the CWoN table’s own coal value. CWoN carries no rows at all for the first six. The module therefore computes from the CWoN tables, one country one row, rather than adopting the committed CSVs. <code>gep_calculation</code> logs the computed total beside the committed total so the gap stays visible on every run.</p>
+<p>The committed CSVs also leave South Sudan empty, in oil ($3,132,215,611 in CWoN) and in coal (zero in CWoN). Their join matches CWoN’s country code against the correspondence’s <code>adm0_a3</code>, which is <code>SDS</code> for South Sudan, and the same key gives each territory its sovereign’s code, which is how the eight duplicates arise. The module reads the CWoN code directly and carries South Sudan in both fuels.</p>
 
 
 </section>

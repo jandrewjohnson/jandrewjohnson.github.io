@@ -4173,6 +4173,10 @@ window.Quarto = {
  <span class="dropdown-text">Publications</span></a>
   </li>  
         <li>
+    <a class="dropdown-item" href="../../../research/presentations.html">
+ <span class="dropdown-text">Presentations</span></a>
+  </li>  
+        <li>
     <a class="dropdown-item" href="../../../books/index.html">
  <span class="dropdown-text">Books</span></a>
   </li>  
@@ -4223,7 +4227,7 @@ window.Quarto = {
  <span class="dropdown-text">SEALS</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../../../global_invest/index.html">
+    <a class="dropdown-item" href="../../../global_invest/index.qmd">
  <span class="dropdown-text">Global InVEST</span></a>
   </li>  
     </ul>
@@ -4320,10 +4324,14 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#quantity" id="toc-quantity" class="nav-link active" data-scroll-target="#quantity">Quantity</a></li>
+  <li><a href="#source" id="toc-source" class="nav-link active" data-scroll-target="#source">Source</a></li>
+  <li><a href="#quantity" id="toc-quantity" class="nav-link" data-scroll-target="#quantity">Quantity</a></li>
   <li><a href="#price" id="toc-price" class="nav-link" data-scroll-target="#price">Price</a></li>
   <li><a href="#valuation" id="toc-valuation" class="nav-link" data-scroll-target="#valuation">Valuation</a></li>
+  <li><a href="#coverage" id="toc-coverage" class="nav-link" data-scroll-target="#coverage">Coverage</a></li>
   <li><a href="#inputs" id="toc-inputs" class="nav-link" data-scroll-target="#inputs">Inputs</a></li>
+  <li><a href="#output" id="toc-output" class="nav-link" data-scroll-target="#output">Output</a></li>
+  <li><a href="#what-is-open" id="toc-what-is-open" class="nav-link" data-scroll-target="#what-is-open">What is open</a></li>
   </ul>
 </nav>
     </div>
@@ -4350,7 +4358,11 @@ window.Quarto = {
 
 
 <p>Biological pest control is valued as the extra yield natural enemies provide on organically managed cropland, at the organic producer price. The base year is 2019.</p>
-<p>⚠ The scope is organic agriculture only, by design: the underlying evidence measures the yield effect of predators where synthetic pesticides are absent, and no comparable estimate exists for conventional systems. The full value is attributed to nature – no human-input adjustment (lambda) is applied, unlike the neighbouring crop rows.</p>
+<p>The scope is organic agriculture only, by design: the underlying evidence measures the yield effect of predators where synthetic pesticides are absent, and no comparable estimate exists for conventional systems. The full value is attributed to nature, with no human-input share taken out (λ = 1), unlike the neighbouring crop rows.</p>
+<section id="source" class="level2">
+<h2 class="anchored" data-anchor-id="source">Source</h2>
+<p>The write-up is <code>Pest_Control.docx</code> (26 October 2026) in the shared folder of current write-ups. The effect sizes are Boldorini et al. (2024), Table S3. The authors’ current scripts are not yet received, so the library follows the write-up’s appendix where it can and departs from it in the three places listed under What is open.</p>
+</section>
 <section id="quantity" class="level2">
 <h2 class="anchored" data-anchor-id="quantity">Quantity</h2>
 <p>Organic production per crop and country: FiBL’s organic area extract, times the country’s conventional FAOSTAT yield, times an organic-to-conventional yield ratio per FAO crop group (<code>pest_control_yield_ratio_*</code>). FiBL aggregate rows with no FAOSTAT production analogue are excluded and their share logged, never guessed.</p>
@@ -4358,6 +4370,7 @@ window.Quarto = {
 <section id="price" class="level2">
 <h2 class="anchored" data-anchor-id="price">Price</h2>
 <p>The organic producer price: the country’s FAOSTAT 2019 producer price for the crop (the item’s global median where the country reports none), times the organic-to-conventional price premium (<code>pest_control_price_premium</code>).</p>
+<p>Where FAOSTAT reports no yield or producer price for a crop and country that FiBL gives organic area, the missing factor is imputed with the global median across the countries that do report it for the same crop, so a real organic area is not dropped for want of a price. A country missing every factor stays missing rather than imputed into existence.</p>
 </section>
 <section id="valuation" class="level2">
 <h2 class="anchored" data-anchor-id="valuation">Valuation</h2>
@@ -4365,12 +4378,29 @@ window.Quarto = {
 <p><span class="math display">\[
 \text{Value}_{ij} = \left(e^{\text{lnRR}_{g(i)}} - 1\right) \; A_{ij} \; y_{ij} \, r_{g(i)} \; p_{ij} \, \pi
 \]</span></p>
-<p>where <span class="math inline">\(\text{lnRR}_{g(i)}\)</span> is the crop group’s meta-analytic log response ratio (<code>pest_control_effect_lnrr_*</code>: the cereal effect for cereals, the vegetable effect for vegetables, oilseeds and pulses, the other-crops effect for fruit, nuts and stimulants, zero for every other group), <span class="math inline">\(A\)</span> the organic area, <span class="math inline">\(y\)</span> the conventional yield, <span class="math inline">\(r\)</span> the yield ratio, <span class="math inline">\(p\)</span> the producer price and <span class="math inline">\(\pi\)</span> the price premium. Countries sum over crops; the published table carries all 250 account countries with NA where nothing is valued.</p>
-<p>The committed <code>pest_control_gep.csv</code> is carried beside the result as the comparison anchor. It is a Monte Carlo mean from a pipeline that is not on the drive, so the run log reports coverage and log-rank agreement rather than a to-the-cent match, and the total scales linearly in <span class="math inline">\(\pi\)</span> (the committed level corresponds closely to <span class="math inline">\(\pi = 1\)</span>).</p>
+<p>where <span class="math inline">\(\text{lnRR}_{g(i)}\)</span> is the crop group’s meta-analytic log response ratio (<code>pest_control_effect_lnrr_*</code>: the cereal effect for cereals, the vegetable effect for vegetables, oilseeds and pulses, the other-crops effect for fruit, nuts and stimulants, zero for every other group), <span class="math inline">\(A\)</span> the organic area, <span class="math inline">\(y\)</span> the conventional yield, <span class="math inline">\(r\)</span> the yield ratio, <span class="math inline">\(p\)</span> the producer price and <span class="math inline">\(\pi\)</span> the price premium, 1.38. Countries sum over crops, and the published table carries all 250 account countries with NA where nothing is valued.</p>
+<p>The committed <code>pest_control_gep.csv</code> is carried beside the result as the comparison anchor. It is a Monte Carlo mean from a pipeline that is not on the drive, so the run log reports coverage and the Pearson correlation of log values over the countries both tables value, rather than a to-the-cent match. The total scales linearly in <span class="math inline">\(\pi\)</span>. On the 132 countries both tables value, the library’s total is 3.4% above the committed one at <span class="math inline">\(\pi = 1.38\)</span>, and 25% below it at <span class="math inline">\(\pi = 1\)</span>.</p>
+</section>
+<section id="coverage" class="level2">
+<h2 class="anchored" data-anchor-id="coverage">Coverage</h2>
+<p>The published table is one row for each of the account’s 250 countries, base year 2019, in 2019 USD. Of the 250, 138 carry a value, totalling $6,467,213,436.55, 2 are computed zeros (Mali and Tajikistan), and 110 rows are missing, kept as missing rather than zero because an input carries no data for those countries. A zero means the computation returned zero. A missing row means the data to compute one is absent. The library values eight countries the committed table does not (AND, GIN, GMB, LIE, MLI, MUS, REU, TJK).</p>
 </section>
 <section id="inputs" class="level2">
 <h2 class="anchored" data-anchor-id="inputs">Inputs</h2>
 <p>All paths and parameters come from <code>es_parameters.csv</code> under the <code>pest_control</code> service key: the FiBL area extract, the FAOSTAT 2019 yield and price slices, the FAO/CPC crop classification, the three effect sizes, the six yield ratios, the price premium and the committed reference, each with a source row beside it.</p>
+</section>
+<section id="output" class="level2">
+<h2 class="anchored" data-anchor-id="output">Output</h2>
+<p><code>gep_calculation</code> writes <code>gep_by_country_base_year.csv</code> into its own task directory, holding the r250 identifiers and attributes, <code>year</code>, <code>pest_control_gep</code> and <code>pest_control_gep_reference</code>, and <code>pest_control_by_crop_country.csv</code> beside it with the per-crop rows.</p>
+</section>
+<section id="what-is-open" class="level2">
+<h2 class="anchored" data-anchor-id="what-is-open">What is open</h2>
+<p>The write-up differs from the implementation in three places, and alignment waits on the authors’ cleaned scripts:</p>
+<ul>
+<li>Cereals. The write-up leaves them unvalued because their effect is not significantly different from zero. The library values them at the cereal effect, $718,037,931.97 over 79 countries, 11.1% of the total.</li>
+<li>Missing prices and yields. The write-up imputes them with a mixed-effects model on log prices. The library takes the crop’s global median.</li>
+<li>The price premium. The write-up uses a ratio per crop from matched USDA GATS pairs, with the FAO crop group’s mean as the fallback. The library applies the overall mean, 1.38, to every crop.</li>
+</ul>
 
 
 </section>

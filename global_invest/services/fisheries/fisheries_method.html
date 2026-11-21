@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Marine-fisheries ecosystem-service shock – Justin Andrew Johnson</title>
+<title>Fisheries: commercial capture, subsistence and aquaculture GEP, and the marine productivity shock – Justin Andrew Johnson</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -71,6 +71,35 @@ ul.task-list li input[type="checkbox"] {
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 <link rel="stylesheet" href="../../../styles.css">
 </head>
@@ -108,6 +137,10 @@ ul.task-list li input[type="checkbox"] {
         <li>
     <a class="dropdown-item" href="../../../publications/index.html">
  <span class="dropdown-text">Publications</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../../research/presentations.html">
+ <span class="dropdown-text">Presentations</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../../../books/index.html">
@@ -160,7 +193,7 @@ ul.task-list li input[type="checkbox"] {
  <span class="dropdown-text">SEALS</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../../../global_invest/index.html">
+    <a class="dropdown-item" href="../../../global_invest/index.qmd">
  <span class="dropdown-text">Global InVEST</span></a>
   </li>  
     </ul>
@@ -266,13 +299,13 @@ ul.task-list li input[type="checkbox"] {
     <ul class="list-unstyled mt-1">
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../../../global_invest/index.html" class="sidebar-item-text sidebar-link">
+  <a href="../../../global_invest/index.qmd" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Global InVEST Home</span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../../../global_invest/overview.html" class="sidebar-item-text sidebar-link">
+  <a href="../../../global_invest/overview.qmd" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Overview slides</span></a>
   </div>
 </li>
@@ -333,12 +366,44 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#purpose" id="toc-purpose" class="nav-link active" data-scroll-target="#purpose">Purpose</a></li>
+  <li><a href="#commercial-capture-fisheries-gep-base-year-2019" id="toc-commercial-capture-fisheries-gep-base-year-2019" class="nav-link active" data-scroll-target="#commercial-capture-fisheries-gep-base-year-2019">Commercial capture fisheries GEP (base year 2019)</a>
+  <ul class="collapse">
+  <li><a href="#source-and-units" id="toc-source-and-units" class="nav-link" data-scroll-target="#source-and-units">Source and units</a></li>
+  <li><a href="#cpi-gaps" id="toc-cpi-gaps" class="nav-link" data-scroll-target="#cpi-gaps">CPI gaps</a></li>
+  <li><a href="#exclusions" id="toc-exclusions" class="nav-link" data-scroll-target="#exclusions">Exclusions</a></li>
+  <li><a href="#projection-to-2019" id="toc-projection-to-2019" class="nav-link" data-scroll-target="#projection-to-2019">Projection to 2019</a></li>
+  <li><a href="#floor-and-missing-values" id="toc-floor-and-missing-values" class="nav-link" data-scroll-target="#floor-and-missing-values">Floor and missing values</a></li>
+  <li><a href="#valuation" id="toc-valuation" class="nav-link" data-scroll-target="#valuation">Valuation</a></li>
+  <li><a href="#coverage" id="toc-coverage" class="nav-link" data-scroll-target="#coverage">Coverage</a></li>
+  <li><a href="#reproduction" id="toc-reproduction" class="nav-link" data-scroll-target="#reproduction">Reproduction</a></li>
+  <li><a href="#source" id="toc-source" class="nav-link" data-scroll-target="#source">Source</a></li>
+  </ul></li>
+  <li><a href="#subsistence-fisheries-gep" id="toc-subsistence-fisheries-gep" class="nav-link" data-scroll-target="#subsistence-fisheries-gep">Subsistence fisheries GEP</a>
+  <ul class="collapse">
+  <li><a href="#source-and-units-1" id="toc-source-and-units-1" class="nav-link" data-scroll-target="#source-and-units-1">Source and units</a></li>
+  <li><a href="#valuation-1" id="toc-valuation-1" class="nav-link" data-scroll-target="#valuation-1">Valuation</a></li>
+  <li><a href="#joining-to-countries" id="toc-joining-to-countries" class="nav-link" data-scroll-target="#joining-to-countries">Joining to countries</a></li>
+  <li><a href="#coverage-1" id="toc-coverage-1" class="nav-link" data-scroll-target="#coverage-1">Coverage</a></li>
+  <li><a href="#reproduction-1" id="toc-reproduction-1" class="nav-link" data-scroll-target="#reproduction-1">Reproduction</a></li>
+  <li><a href="#what-is-open" id="toc-what-is-open" class="nav-link" data-scroll-target="#what-is-open">What is open</a></li>
+  </ul></li>
+  <li><a href="#aquaculture-gep" id="toc-aquaculture-gep" class="nav-link" data-scroll-target="#aquaculture-gep">Aquaculture GEP</a>
+  <ul class="collapse">
+  <li><a href="#source-and-units-2" id="toc-source-and-units-2" class="nav-link" data-scroll-target="#source-and-units-2">Source and units</a></li>
+  <li><a href="#valuation-2" id="toc-valuation-2" class="nav-link" data-scroll-target="#valuation-2">Valuation</a></li>
+  <li><a href="#coverage-2" id="toc-coverage-2" class="nav-link" data-scroll-target="#coverage-2">Coverage</a></li>
+  <li><a href="#reproduction-2" id="toc-reproduction-2" class="nav-link" data-scroll-target="#reproduction-2">Reproduction</a></li>
+  <li><a href="#what-is-open-1" id="toc-what-is-open-1" class="nav-link" data-scroll-target="#what-is-open-1">What is open</a></li>
+  </ul></li>
+  <li><a href="#marine-productivity-shock-a-separate-output-not-part-of-the-gep" id="toc-marine-productivity-shock-a-separate-output-not-part-of-the-gep" class="nav-link" data-scroll-target="#marine-productivity-shock-a-separate-output-not-part-of-the-gep">Marine productivity shock (a separate output, not part of the GEP)</a>
+  <ul class="collapse">
+  <li><a href="#purpose" id="toc-purpose" class="nav-link" data-scroll-target="#purpose">Purpose</a></li>
   <li><a href="#why-this-service-is-different" id="toc-why-this-service-is-different" class="nav-link" data-scroll-target="#why-this-service-is-different">Why this service is different</a></li>
   <li><a href="#method" id="toc-method" class="nav-link" data-scroll-target="#method">Method</a></li>
   <li><a href="#capping" id="toc-capping" class="nav-link" data-scroll-target="#capping">Capping</a></li>
   <li><a href="#from-level-to-shock" id="toc-from-level-to-shock" class="nav-link" data-scroll-target="#from-level-to-shock">From level to shock</a></li>
   <li><a href="#compute" id="toc-compute" class="nav-link" data-scroll-target="#compute">Compute</a></li>
+  </ul></li>
   </ul>
 </nav>
     </div>
@@ -347,7 +412,7 @@ ul.task-list li input[type="checkbox"] {
 
 <header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../../global_invest/services/terrestrial_carbon/terrestrial_carbon_method.html">Ecosystem services</a></li><li class="breadcrumb-item"><a href="../../../global_invest/services/fisheries/fisheries_method.html">Marine fisheries</a></li></ol></nav>
 <div class="quarto-title">
-<h1 class="title">Marine-fisheries ecosystem-service shock</h1>
+<h1 class="title">Fisheries: commercial capture, subsistence and aquaculture GEP, and the marine productivity shock</h1>
 </div>
 
 
@@ -364,19 +429,157 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
+<p>This note covers four separate outputs of the fisheries module. Three are GEP tables, each its own service: commercial capture fisheries (<code>fisheries_gep</code>), subsistence fisheries and aquaculture. The fourth is the marine productivity shock for the economic model, which does not enter the GEP.</p>
+<section id="commercial-capture-fisheries-gep-base-year-2019" class="level1">
+<h1>Commercial capture fisheries GEP (base year 2019)</h1>
+<section id="source-and-units" class="level2">
+<h2 class="anchored" data-anchor-id="source-and-units">Source and units</h2>
+<p>The rent comes from the World Bank’s Changing Wealth of Nations 2024 reproducibility package (<code>FR_WLD_2024_195</code>), staged as two tables named in <code>es_parameters.csv</code>:</p>
+<ul>
+<li><code>fisheries_cwon_econ_rent_path</code>: <code>EconRent_Analysis_AllYears.dta</code>, fisheries rent by country and year.</li>
+<li><code>fisheries_cwon_cpi_path</code>: <code>cpi2019.dta</code>, country CPI with 2019 = 100.</li>
+</ul>
+<p>Annual rent is built from its parts:</p>
+<p><span class="math display">\[
+R_{i,t} = L_{i,t} - \left(C^{var}_{i,t} + C^{fix}_{i,t}\right) - S_{i,t},
+\]</span></p>
+<p>with landed value <span class="math inline">\(L\)</span> (<code>FAO_landval2018</code>), variable and fixed fishing costs (<code>FAOVarCost</code>, <code>FAOFixCost</code>) and subsidies <span class="math inline">\(S\)</span> (<code>SubsidyUSD2018</code>). A missing subsidy is set to zero. That is a convention, which CWoN’s own rent column follows, not an observed absence of subsidies: 448 rows carry no subsidy figure. In the raw table (4,732 rows), CWoN’s <code>FAOEconRent</code> equals <code>FAO_landval2018</code> − <code>FAOTotCost</code> − <code>SubsidyUSD2018</code>, with that zero, to storage precision on the 4,648 rows where a rent can be compared. The other 84 have no rent. Using the two cost parts in place of their total moves no country’s result by more than $17.62.</p>
+<p>Each year’s rent is converted to 2019 USD with the country’s CPI, <span class="math inline">\(R^{2019}_{i,t} = R_{i,t}
+\times 100 / CPI_{i,t}\)</span>, which is the write-up’s equation 3.</p>
+<p>The source does not state what the “2018” in <code>FAO_landval2018</code> means. Over 2005–2017 its ratio to <code>FAO_landval</code> is constant within each country (median 1.054, range 0.53 to 1.54, 1.150 for the United States), and in 2018 it is exactly 1. A constant ratio does not establish the price basis, which stays unverified. It does leave a level step at 2018 inside the trend window for every country whose factor differs from 1. This is open with the author.</p>
+</section>
+<section id="cpi-gaps" class="level2">
+<h2 class="anchored" data-anchor-id="cpi-gaps">CPI gaps</h2>
+<p>A missing country CPI takes that year’s cross-country mean, the author’s convention. Over 2009–2019, 370 country-years in 37 countries are missing. 270 of them, in 27 countries, fall in the 2009–2018 rent window.</p>
+</section>
+<section id="exclusions" class="level2">
+<h2 class="anchored" data-anchor-id="exclusions">Exclusions</h2>
+<p>As in the author’s script, Cyprus (CYP), Saint Martin (MAF) and the West Bank and Gaza (PSE) are dropped, along with Curaçao’s 2009 and 2010 rents.</p>
+</section>
+<section id="projection-to-2019" class="level2">
+<h2 class="anchored" data-anchor-id="projection-to-2019">Projection to 2019</h2>
+<p>CWoN’s series ends in 2018. Each country’s real rent over 2009–2018 is fitted by OLS on year, and the 2019 value is</p>
+<p><span class="math display">\[
+\widehat{R}_{i,2019} = \bar{R}_i + \hat{\beta}_i \, (2019 - \bar{t}_i),
+\]</span></p>
+<p>with <span class="math inline">\(\bar{R}_i\)</span> the country’s mean real rent over its window years and <span class="math inline">\(\bar{t}_i\)</span> the mean of those years, so the estimate is the country’s own OLS line at 2019. With all ten years <span class="math inline">\(\bar{t}_i\)</span> is 2013.5, the fixed midpoint of the author’s code and the write-up’s equation 6, and 165 of the 166 countries with a trend have all ten.</p>
+<p>Curaçao has eight (2011–2018), so its mean year is 2014.5. The author’s fixed midpoint projects it one year past its own line, to $57,457,120.86. The library publishes the line’s value, $54,236,503.46, $3,220,617.40 (one slope) lower and 0.011% of the total. No other country changes. The trend table carries <code>mean_year</code> for every country.</p>
+</section>
+<section id="floor-and-missing-values" class="level2">
+<h2 class="anchored" data-anchor-id="floor-and-missing-values">Floor and missing values</h2>
+<p>A negative projection is floored at zero, which applies to 58 countries. This follows the author’s script, although the write-up does not state the floor.</p>
+<p>A country CWoN does not cover stays missing, never zero. A country with fewer than two years in the window also stays missing, though none has fewer at present.</p>
+<p>The Channel Islands (CWoN code CHI, $8,384,331.06) have no row on the account’s 250-country list and are not published.</p>
+</section>
+<section id="valuation" class="level2">
+<h2 class="anchored" data-anchor-id="valuation">Valuation</h2>
+<p><span class="math inline">\(\lambda = 1\)</span>, because the rent already deducts labour, capital and subsidies:</p>
+<p><span class="math display">\[
+GEP_i = \max\left(\widehat{R}_{i,2019},\, 0\right).
+\]</span></p>
+<p>The total is $28,993,461,978.08: 107 countries positive, 58 zero and 85 missing.</p>
+</section>
+<section id="coverage" class="level2">
+<h2 class="anchored" data-anchor-id="coverage">Coverage</h2>
+<p>The published table is one row for each of the account’s 250 countries, base year 2019, in constant 2019 USD. Of the 250, 107 carry a value, 58 are computed zeros, and 85 rows are missing, kept as missing rather than zero because CWoN carries no rent for those countries. A zero means the computation returned zero. A missing row means the data to compute one is absent.</p>
+</section>
+<section id="reproduction" class="level2">
+<h2 class="anchored" data-anchor-id="reproduction">Reproduction</h2>
+<p>The published table reproduces the author’s saved output within $17.62 per country for every country but Curaçao, whose value is the author’s minus one slope, as above. Before the Curaçao correction an independent rebuild from the raw tables matched within $33.21 in total, with identical missing masks. The residual is the rent column, <code>FAOEconRent</code> against the rent rebuilt from its parts. This establishes fidelity to the author’s computation, apart from the one corrected country. It is not a scientific validation of the rent approach.</p>
+</section>
+<section id="source" class="level2">
+<h2 class="anchored" data-anchor-id="source">Source</h2>
+<ul>
+<li>The write-up is <code>Fish_Provision_Commercial.docx</code>, Drive <code>1CAt6w0DFgWRJFx_9_v6DBKqjq4JUQJPS</code>, modified 2026-10-27T20:37:33Z, md5 <code>4b5fb036ea1fdfd70bb2a63261f028aa</code>. It still carries open tracked suggestions, including the subsidy term in its equation 2 and the λ = 1 statement.</li>
+<li>The author code is <code>lifengren95/gep_fisheries</code> at <code>2f7148dcbe9de056b0109d1ababba7b31c2c57d8</code>.</li>
+<li>The library code is <code>fisheries_functions.py</code> (<code>clean_cwon_cpi</code> through <code>commfish_gep_by_country</code>), together with the <code>fisheries_rent_trends</code> and <code>gep_calculation</code> tasks.</li>
+</ul>
+</section>
+</section>
+<section id="subsistence-fisheries-gep" class="level1">
+<h1>Subsistence fisheries GEP</h1>
+<section id="source-and-units-1" class="level2">
+<h2 class="anchored" data-anchor-id="source-and-units-1">Source and units</h2>
+<p>The value is the consumptive-use value of inland recreational harvest eaten as food, from Lynch et al.&nbsp;(2024) and its USGS data release (DOI 10.5066/P9WO91SZ). The staged file is the release dated 20230509 (<code>fisheries_subsistence_lynch_path</code>), one row per admin and species, 575 rows over 81 admins. The registered author code is <code>mcwayrm/gep-subsistence-fisheries</code> at <code>cc72437</code>, which reads the same file and joins its published value to countries by name.</p>
+<p>Prices were collected from November 2021 to February 2022 and converted to US dollars at the exchange rate of the collection date (the paper’s methods, p.&nbsp;9). By value, 98.6% is priced in 2021. The table is therefore in late-2021 US dollars and is not deflated to 2019.</p>
+</section>
+<section id="valuation-1" class="level2">
+<h2 class="anchored" data-anchor-id="valuation-1">Valuation</h2>
+<p><span class="math display">\[
+GEP_a = \sum_{s} Q_{a,s} \, P_{a,s},
+\]</span></p>
+<p>with <span class="math inline">\(Q\)</span> the harvest in kilograms at the unit of price (<code>total_biomass_harv_kg_unitofprice</code>) and <span class="math inline">\(P\)</span> the price per kilogram in US dollars (<code>final_kg_price_USD</code>), summed over the species <span class="math inline">\(s\)</span> of admin <span class="math inline">\(a\)</span>. No fishing cost is deducted, so λ = 1. An admin whose species all lack a quantity or a price stays missing. The release’s own value, <code>TCUV</code>, is carried beside the result as <code>subsistence_fisheries_gep_published</code>. The 58 valued admins agree with it within $0.004.</p>
+</section>
+<section id="joining-to-countries" class="level2">
+<h2 class="anchored" data-anchor-id="joining-to-countries">Joining to countries</h2>
+<p>Admins join the account’s canonical country rows by Natural Earth name (<code>brk_name</code>). A territory’s <code>brk_name</code> is its sovereign’s, so a bare join copies a national value onto every territory. Where several rows share a joined name, only the sovereign’s own row keeps the value and the copies stay missing (12 territory rows, $482,173,045.78). Five valued admins whose release names match no <code>brk_name</code> are placed by <code>LYNCH_ADMIN_TO_ISO3</code> on their one row: Bosnia and Herzegovina, Czechia, the Republic of Korea, Serbia and the United States, together $2,513,951,351.19. The task refuses to write a table whose total differs from the release’s.</p>
+</section>
+<section id="coverage-1" class="level2">
+<h2 class="anchored" data-anchor-id="coverage-1">Coverage</h2>
+<p><code>fisheries_subsistence_gep</code> writes <code>subsistence_gep_by_country.csv</code> into its own task directory, one row per country with <code>subsistence_fisheries_gep</code> and <code>subsistence_fisheries_gep_published</code>. 58 countries carry a value, totalling $9,952,528,093.60, the release’s quantity-times-price sum to the cent. 192 are missing, with no zeros. The release gives a zero <code>TCUV</code> to 22 admins whose rows carry no quantity and no price. The paper’s total sums only the 58 measured countries, so those zeros mark absent measurements and publish as missing.</p>
+</section>
+<section id="reproduction-1" class="level2">
+<h2 class="anchored" data-anchor-id="reproduction-1">Reproduction</h2>
+<p>The author’s national table, rebuilt from the author’s own inputs, matches the committed file within $0.16 per country. It differs from the library’s on 17 valued rows, all explained: the 12 territory copies and the 5 unplaced names above. Both defects came from the name join and are corrected here. The author’s table also carries 20 of the release’s zeros, which publish here as missing.</p>
+</section>
+<section id="what-is-open" class="level2">
+<h2 class="anchored" data-anchor-id="what-is-open">What is open</h2>
+<ul>
+<li>No current write-up for this service is in the shared folder of current write-ups.</li>
+<li>The price year: the table is late-2021 US dollars. Whether to deflate it to 2019 is the group’s decision (open question 13).</li>
+<li>The scope: the source measures inland recreational harvest eaten as food. Whether that is the account’s subsistence fishing is open.</li>
+<li>The source version: the USGS release is at v1.2 (January 2026). The staged file is the 20230509 release, and the two are not yet compared.</li>
+</ul>
+</section>
+</section>
+<section id="aquaculture-gep" class="level1">
+<h1>Aquaculture GEP</h1>
+<section id="source-and-units-2" class="level2">
+<h2 class="anchored" data-anchor-id="source-and-units-2">Source and units</h2>
+<p>The method is the authors’ write-up <code>Aquaculture.docx</code> (modified 27 October 2026) and their code and table, <code>lifengren95/gep_aquaculture</code> at <code>9c467e8</code> (30 October 2026). The production value is FAO’s FishStatJ global aquaculture value, release 2024.1.0, the release the authors’ values use and the write-up cites (“1950-2022”), which the authors confirmed on 30 October. It is read from FAO’s bulk archive <code>Aquaculture_2024.1.0.zip</code> (sha256 <code>ccde626f…</code>), whose value table (<code>fisheries_aquaculture_value_path</code>) is checked against its recorded sha256 before it is read. Values are for 2019, in thousand current US dollars, converted to dollars, summed over species, area and environment, with the items the authors’ cleaning removes left out: ISSCAAP division 9, the aquatic plants (FAO major group <code>PLANTAE AQUATICAE</code>, <code>fisheries_aquaculture_exclude_aquatic_plants</code>), and divisions 6 (aquatic mammals) and 8 (pearls, mother-of-pearl, shells, corals and sponges) and group 73 (crocodiles and alligators), named as FAO’s species table spells them (<code>fisheries_aquaculture_excluded_isscaap_groups</code>). A name the table does not carry stops the run. In the 2019 release only division 8 holds rows: pearl oyster shells (OSH), blacklip pearl oyster (PNM) and freshwater mussel shells (FSH), $185,805,115 of production value. Release 2025.1.0 stays staged beside it, unused.</p>
+</section>
+<section id="valuation-2" class="level2">
+<h2 class="anchored" data-anchor-id="valuation-2">Valuation</h2>
+<p><span class="math display">\[
+GEP_i = \lambda_{r(i)} \, V_i, \qquad
+\lambda_r = \frac{EVFP(\text{NatRes}, \text{fsh}, r)}{\sum_c MAKS(c, \text{fsh}, r)},
+\]</span></p>
+<p>with <span class="math inline">\(V_i\)</span> the country’s aquaculture value and <span class="math inline">\(\lambda_r\)</span> the natural-resource payment of the GTAP fishing sector over its gross output, in the GTAP region <span class="math inline">\(r(i)\)</span> that holds country <span class="math inline">\(i\)</span>. The shares are computed from the configured GTAP base data (<code>gtapv7-aez-rd</code>, <code>v12-s26-r50</code>), not read from a workbook. GTAP’s <code>fsh</code> sector combines capture fisheries and aquaculture, so the share is a proxy for aquaculture, as the write-up states. CWoN has no aquaculture rent to use instead.</p>
+<p>The same payment over the sector’s value added, the share an earlier version applied, is written beside the result as <code>aquaculture_gep_on_value_added_share</code>. FAO’s value is a revenue, so the account uses the gross-output share.</p>
+</section>
+<section id="coverage-2" class="level2">
+<h2 class="anchored" data-anchor-id="coverage-2">Coverage</h2>
+<p><code>fisheries_aquaculture_gep</code> writes <code>aquaculture_gep_by_country.csv</code> into its own task directory, holding the r250 identifiers and attributes, <code>year</code>, <code>aquaculture_gep</code> and <code>aquaculture_gep_on_value_added_share</code>. 203 countries carry a value, totalling $58,697,377,644.24: 197 positive and 6 zeros FAO reports (BES, DMA, FLK, SPM, SYC, TCA). 47 are missing. FAO does not list 45 of them for 2019, and the other two, Tonga and Saint Vincent and the Grenadines, list only aquatic plants. On the value-added share the total is $103,634,860,424.83. The run logs the total with aquatic plants included and the production value the ISSCAAP exclusion removes, and the table is reused only while its inputs, settings and code are unchanged.</p>
+</section>
+<section id="reproduction-2" class="level2">
+<h2 class="anchored" data-anchor-id="reproduction-2">Reproduction</h2>
+<p>The shares match the authors’ saved table in all 50 GTAP regions within 1.4e-8, and their country table at 1e-7. On release 2024.1.0, with their item scope, the library’s values equal the authors’ in every country within $34, and the valued, zero and missing countries are theirs at <code>9c467e8</code> (197 positive, 6 zero, 47 missing). The library’s $58,697,377,644.24 is $724.85 above their $58,697,376,919.39: $49.04 from their values, rounded to the dollar, and $675.81 from their saved shares, which differ from the library’s by at most 1.41e-8 (China $688.74).</p>
+<p>Moving from release 2025.1.0 to 2024.1.0 lowered the total by $4,399,231,566.34, almost all of it China ($3.43bn) and India ($0.96bn). Guernsey, Jersey and the Maldives, valued in 2025.1.0, are not listed in 2024.1.0 and are missing.</p>
+</section>
+<section id="what-is-open-1" class="level2">
+<h2 class="anchored" data-anchor-id="what-is-open-1">What is open</h2>
+<ul>
+<li>The write-up’s scope sentence, “all aquaculture species except aquatic plants”, does not name divisions 6 and 8 and group 73, which the authors’ cleaning also removes. A write-up matter for the authors. The item scope and zero-or-missing are settled with them (30 October 2026).</li>
+<li>The GTAP citation. The write-up cites the GTAP 10 Data Base, and the shares come from the account’s v12 base data, identical to the authors’ saved shares.</li>
+<li>The rent share. Whether aquaculture takes a GTAP share while most services take CWoN’s, and whether the fishing-sector share is an acceptable proxy, are group decisions.</li>
+</ul>
+</section>
+</section>
+<section id="marine-productivity-shock-a-separate-output-not-part-of-the-gep" class="level1">
+<h1>Marine productivity shock (a separate output, not part of the GEP)</h1>
 <section id="purpose" class="level2">
 <h2 class="anchored" data-anchor-id="purpose">Purpose</h2>
 <p>Provide a per-region, per-year <strong>productivity shock</strong> for the fisheries sector (<code>FSH</code>), so the economic model responds to how climate alters marine fish productivity along each scenario’s pathway.</p>
 </section>
 <section id="why-this-service-is-different" class="level2">
 <h2 class="anchored" data-anchor-id="why-this-service-is-different">Why this service is different</h2>
-<p>The other three services are computed from the pipeline’s own 300 m SEALS land-use maps. Fisheries is <strong>marine</strong>: its productivity is not a function of terrestrial land cover, so nothing in the SEALS output can inform it. It therefore has no dynamic-from-maps variant, and <code>dynamic_es</code> does not apply to it , the seam grafts one task either way.</p>
+<p>The other three services are computed from the pipeline’s own 300 m SEALS land-use maps. Fisheries is <strong>marine</strong>: its productivity is not a function of terrestrial land cover, so nothing in the SEALS output can inform it. It therefore has no dynamic-from-maps variant, and <code>dynamic_es</code> does not apply to it. The seam grafts one task either way.</p>
 <p>This is a property of the service, not a gap in the implementation. A shock keyed to sea-surface conditions cannot be derived from a land-cover map.</p>
 </section>
 <section id="method" class="level2">
 <h2 class="anchored" data-anchor-id="method">Method</h2>
 <p>Fish productivity change is taken from pre-computed marine projections, stored as <code>FI26</code>, <code>FI45</code> and <code>FI85</code> headers in <code>cwon_shocks.har</code>, one per representative concentration pathway. Each scenario is matched to the header for the pathway closest to its temperature trajectory, the same RCP keying used for the climate crop-yield shock, so the marine and terrestrial climate signals stay consistent.</p>
-<p>Values are read per year over the horizon rather than frozen at an endpoint. For the current data this is equivalent to a constant, because the underlying series steps once and then plateaus across 2023–2050; time-varying projections would flow through unchanged.</p>
+<p>Values are read per year over the horizon rather than frozen at an endpoint. For the current data this is equivalent to a constant, because the underlying series steps once and then plateaus across 2023–2050. Time-varying projections flow through unchanged.</p>
 </section>
 <section id="capping" class="level2">
 <h2 class="anchored" data-anchor-id="capping">Capping</h2>
@@ -391,6 +594,7 @@ ul.task-list li input[type="checkbox"] {
 <p>Trivial, the task reads binary headers and writes a CSV, taking seconds. <code>run_fisheries.py</code> runs it standalone, needing only <code>cwon_shocks.har</code> for the configured aggregation.</p>
 
 
+</section>
 </section>
 
 </main> <!-- /main -->

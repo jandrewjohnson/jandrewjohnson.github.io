@@ -4173,6 +4173,10 @@ window.Quarto = {
  <span class="dropdown-text">Publications</span></a>
   </li>  
         <li>
+    <a class="dropdown-item" href="../../../research/presentations.html">
+ <span class="dropdown-text">Presentations</span></a>
+  </li>  
+        <li>
     <a class="dropdown-item" href="../../../books/index.html">
  <span class="dropdown-text">Books</span></a>
   </li>  
@@ -4223,7 +4227,7 @@ window.Quarto = {
  <span class="dropdown-text">SEALS</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../../../global_invest/index.html">
+    <a class="dropdown-item" href="../../../global_invest/index.qmd">
  <span class="dropdown-text">Global InVEST</span></a>
   </li>  
     </ul>
@@ -4320,10 +4324,14 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#quantity" id="toc-quantity" class="nav-link active" data-scroll-target="#quantity">Quantity</a></li>
+  <li><a href="#source" id="toc-source" class="nav-link active" data-scroll-target="#source">Source</a></li>
+  <li><a href="#quantity" id="toc-quantity" class="nav-link" data-scroll-target="#quantity">Quantity</a></li>
   <li><a href="#price" id="toc-price" class="nav-link" data-scroll-target="#price">Price</a></li>
   <li><a href="#valuation" id="toc-valuation" class="nav-link" data-scroll-target="#valuation">Valuation</a></li>
+  <li><a href="#coverage" id="toc-coverage" class="nav-link" data-scroll-target="#coverage">Coverage</a></li>
   <li><a href="#inputs" id="toc-inputs" class="nav-link" data-scroll-target="#inputs">Inputs</a></li>
+  <li><a href="#output" id="toc-output" class="nav-link" data-scroll-target="#output">Output</a></li>
+  <li><a href="#what-is-open" id="toc-what-is-open" class="nav-link" data-scroll-target="#what-is-open">What is open</a></li>
   </ul>
 </nav>
     </div>
@@ -4350,25 +4358,47 @@ window.Quarto = {
 
 
 <p>Urban greenspace is valued as the hypertension treatment cost it avoids. Greener urban surroundings lower the odds of hypertension, so each city’s greenness translates into avoided cases among its adults, priced at the country’s published cost of treating one case. The base year is 2019.</p>
-<p>⚠ Coverage is limited to the countries with a refereed treatment-cost study (20, appendix Table A1), by construction; every other country carries NA with the absence named. The counterfactual is a zero-vegetation city, which does much of the work in the magnitude.</p>
+<p>Coverage is limited to the countries with a treatment-cost study (22, the updated cost table of 2 November 2026), by construction. Every other country carries NA with the absence named. The counterfactual is a zero-vegetation city, which does much of the work in the magnitude, and the whole avoided cost is attributed to greenspace.</p>
+<section id="source" class="level2">
+<h2 class="anchored" data-anchor-id="source">Source</h2>
+<p>The method is the authors’ appendix of 22 October 2026, which is not yet in the shared folder of current write-ups. The registered code, <code>libby-07/gep_health_hypertension</code> at <code>ac5c862</code> (October 2025), predates it and differs in five ways: it uses the odds ratio directly, applies adult prevalence to the whole population, measures greenness from Landsat at 500 m, prices in international dollars and runs for the United States only. The library follows the appendix’s equations. Its costs are the updated table of 2 November 2026 (see Price), which replaces the appendix’s Table A1.</p>
+</section>
 <section id="quantity" class="level2">
 <h2 class="anchored" data-anchor-id="quantity">Quantity</h2>
 <p>Per urban pixel on WorldPop’s 1 km grid: population times annual NDVI (clamped at zero below), summed per country over pixels inside the urban settlement mask (<code>health_hypertension_urban_smod_min</code>). That sum, in 0.1-NDVI increments, times the WHO hypertension prevalence among adults 30-79, times one minus the risk ratio, times the 30-79 population share, is the country’s avoided cases. The risk ratio comes from the meta-analytic odds ratio (<code>health_hypertension_odds_ratio</code>) converted at the country’s own prevalence as the baseline (Grant 2014).</p>
 </section>
 <section id="price" class="level2">
 <h2 class="anchored" data-anchor-id="price">Price</h2>
-<p>The country’s per-person hypertension treatment cost in 2019 USD, one refereed study per country (appendix Table A1), read from the staged table.</p>
+<p>The country’s per-person hypertension cost in 2019 USD, one study per country, from the physical-health team’s updated cost table of 2 November 2026 (<code>ht_costs_uv.xlsx</code>, staged unchanged with its provenance beside it). It covers 22 countries. Against the appendix’s Table A1 it revises 15 of the 20 values by more than 5% and adds Cameroon and Pakistan. The cost is the total cost per person where the study reports it, otherwise the direct cost per person, otherwise components of the direct cost, and each row is converted to 2019 USD as the table’s notes state. Mexico’s $7,679.70 rests on the study’s total cost of USD 6,020,017,806 at 14.85 MXN per USD over 749,701 cases in 2015, as its note states.</p>
 </section>
 <section id="valuation" class="level2">
 <h2 class="anchored" data-anchor-id="valuation">Valuation</h2>
 <p><span class="math display">\[
 \text{GEP}_i = c_i \; x_i \, \frac{\sum_{j \in \text{urban}} \text{NDVI}_j \, n_j}{0.1} \left(1 - \text{RR}_i\right) s_i
 \]</span></p>
-<p>with <span class="math inline">\(c_i\)</span> the treatment cost, <span class="math inline">\(x_i\)</span> the prevalence, <span class="math inline">\(\text{RR}_i\)</span> the converted risk ratio, <span class="math inline">\(s_i\)</span> the 30-79 population share and <span class="math inline">\(n_j\)</span> the pixel population. The appendix’s own Table 6 is carried beside the result as the comparison anchor; because the authors’ pixel-level choices are not fully pinned, agreement is judged at the level-and-rank grade.</p>
+<p>with <span class="math inline">\(c_i\)</span> the treatment cost, <span class="math inline">\(x_i\)</span> the prevalence, <span class="math inline">\(\text{RR}_i\)</span> the converted risk ratio, <span class="math inline">\(s_i\)</span> the 30-79 population share and <span class="math inline">\(n_j\)</span> the pixel population.</p>
+<p>The appendix’s own Table 6 is carried beside the result as the comparison anchor. It values 19 of the 22 countries (not Ghana, Cameroon or Pakistan) and totals $104,664,962,067 at the Table A1 costs. At the updated costs the library is 0.90 times the reference over those 19, from 0.03 (Poland) to 18.9 (Mexico) times by country, because the two now price a case differently. At matching costs the comparison is in avoided cases: the library’s are 1.42 times those implied by Table 6 and Table A1 in total, from 0.67 to 3.73 times by country.</p>
+<p>A second column, <code>health_hypertension_gep_extended</code>, prices the same avoided cases in 187 countries. Where no study exists it transfers the cost from a regression of log cost on log GDP per capita over the 22 studies (slope 0.56, R² 0.26, with Duan smearing 2.01), and it keeps the observed cost where a study exists. It totals $158,014,033,621.54 and is not the published value.</p>
+</section>
+<section id="coverage" class="level2">
+<h2 class="anchored" data-anchor-id="coverage">Coverage</h2>
+<p>The published table is one row for each of the account’s 250 countries, base year 2019, in 2019 USD. Of the 250, 22 carry a value, totalling $94,425,983,075.38, 0 are computed zeros, and 228 rows are missing, kept as missing rather than zero because an input carries no data for those countries. 169 of the 228 lack only a treatment cost, and the <code>note</code> column names what each lacks. A zero means the computation returned zero. A missing row means the data to compute one is absent.</p>
 </section>
 <section id="inputs" class="level2">
 <h2 class="anchored" data-anchor-id="inputs">Inputs</h2>
 <p>All paths and parameters come from <code>es_parameters.csv</code> under the <code>health_hypertension</code> service key: the WorldPop mosaic, the annual NDVI, the GHS-SMOD urban mask and its threshold, the WHO prevalence, the 30-79 shares, the cost table, the odds ratio and the appendix reference, each with a source row beside it.</p>
+</section>
+<section id="output" class="level2">
+<h2 class="anchored" data-anchor-id="output">Output</h2>
+<p><code>gep_calculation</code> writes <code>gep_by_country_base_year.csv</code> into its own task directory, holding the r250 identifiers and attributes, <code>year</code>, <code>health_hypertension_gep</code>, the extended and reference columns, and the inputs behind each value: the urban NDVI-weighted population, the prevalence, the 30-79 share, the cost per case and its source, the avoided cases and a <code>note</code>.</p>
+</section>
+<section id="what-is-open" class="level2">
+<h2 class="anchored" data-anchor-id="what-is-open">What is open</h2>
+<ul>
+<li>Baseline prevalence. The appendix uses dense-urban prevalence or a study quantile. The library uses the national WHO prevalence among adults 30-79.</li>
+<li>Greenness exposure. The appendix measures NDVI from Landsat over a 500 m buffer. The library uses the MODIS 1 km annual mean per pixel.</li>
+<li>The gap to the appendix’s Table 6 in avoided cases, 1.42 times at matching costs, is not reconciled. The library’s final step and input joins are checked independently, and the rasters are not reproduced (open question 20).</li>
+</ul>
 
 
 </section>

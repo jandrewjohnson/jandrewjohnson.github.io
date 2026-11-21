@@ -145,6 +145,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="dropdown-text">Publications</span></a>
   </li>  
         <li>
+    <a class="dropdown-item" href="../research/presentations.html">
+ <span class="dropdown-text">Presentations</span></a>
+  </li>  
+        <li>
     <a class="dropdown-item" href="../books/index.html">
  <span class="dropdown-text">Books</span></a>
   </li>  
@@ -195,7 +199,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="dropdown-text">SEALS</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../global_invest/index.html">
+    <a class="dropdown-item" href="../global_invest/index.qmd">
  <span class="dropdown-text">Global InVEST</span></a>
   </li>  
     </ul>
@@ -396,7 +400,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tbody>
 <tr class="odd">
 <td>Canonical store</td>
-<td>Cloudflare R2. Public bucket <code>teems-public-data</code> served at <code>https://data.teemlabs.org</code>; private bucket <code>teems-private-data</code> for paid access.</td>
+<td>Cloudflare R2. Public bucket <code>teems-public-data</code> served at <code>https://data.teemlabs.org</code>; internal bucket <code>teems-private-data</code> for licensed and paid access (created 2026-11-20, empty), read by script with a per-client token or in a browser by login at <code>https://internal.teemlabs.org</code>. A dataset too large to be worth hosting is listed with tier <code>unpublished</code> and hosted nowhere.</td>
 </tr>
 <tr class="even">
 <td>Initial contents</td>
@@ -459,7 +463,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><strong>Publishing:</strong> the only operation that writes to R2. It turns the combined manifests and local <code>base_data/</code> into a release.</li>
 <li><strong>Promotion:</strong> moving a submission from the submissions inbox into <code>base_data/</code> under its canonical name, with a manifest row. It writes nothing to R2; publishing follows.</li>
 <li><strong>Curator:</strong> a person holding an R2 write token, and therefore able to publish.</li>
-<li><strong>Tier:</strong> <code>public</code> or <code>private</code>, meaning which bucket a dataset lives in.</li>
+<li><strong>Tier:</strong> <code>public</code>, <code>internal</code> or <code>unpublished</code>, meaning where a dataset is hosted (since 2026-11-20; <code>internal</code> was called private until then). <code>public</code> is the public bucket; <code>internal</code> is the bucket behind a token or a login, <code>teems-private-data</code>, whose name is older than the tier’s; <code>unpublished</code> is nowhere: a dataset that is part of base data, listed in its manifest and described in its readme, but kept on local disks and shared on request, because hosting it would cost more than its use warrants (most years of a 30 m global land cover series).</li>
 </ul>
 </section>
 <section id="the-source-stack" class="level2">
@@ -482,7 +486,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </thead>
 <tbody>
 <tr class="odd">
-<td>R2 public / private</td>
+<td>R2 public / internal</td>
 <td><code>data.teemlabs.org</code>, <code>teems-private-data</code></td>
 <td>Canonical</td>
 <td><code>hb.publish_base_data</code> only</td>
@@ -590,7 +594,7 @@ https://data.teemlabs.org/static/pyramids/ha_per_cell_3600sec/v2026_10_19_1.tif 
 </tr>
 <tr class="even">
 <td><code>tileset</code></td>
-<td>Tile folder, VRT, and the coarse companion POG for rungs above the tile edge (A.6)</td>
+<td>The VRT and the tiles it lists (in <code>subpogs/&lt;stem&gt;_&lt;rung&gt;sec_&lt;edge&gt;deg/</code> below it), and the coarse companion POG for rungs above the tile edge (A.6; not built yet). A set still being produced is <code>&lt;stem&gt;_partial.vrt</code></td>
 <td>the VRT</td>
 </tr>
 <tr class="odd">
@@ -616,7 +620,7 @@ https://data.teemlabs.org/static/pyramids/ha_per_cell_3600sec/v2026_10_19_1.tif 
 </tbody>
 </table>
 <p><strong>A dataset moves as a unit.</strong> Publishing, download and sync are all-or-nothing per dataset. Otherwise a VRT could reference tiles that haven’t arrived, or a per-class stack could be half updated.</p>
-<p><strong>Tile sets keep their D.5.1 layout on R2.</strong> The VRT and its tile folder sit at their plain ref paths, so the VRT’s relative sources resolve against its own URL and <code>/vsicurl/</code> on it fetches only the tiles a window touches. An archived tile set keeps the same relative layout under its <code>static/…/v&lt;release&gt;/</code> folder. (Tile sets can’t be published yet.)</p>
+<p><strong>Tile sets keep their D.5.1 layout on R2.</strong> The VRT and its tile folder sit at their plain ref paths, so the VRT’s relative sources resolve against its own URL and <code>/vsicurl/</code> on it fetches only the tiles a window touches. Publishing uploads the tiles to their plain paths before the commit, each once (a tile already served with the same bytes is skipped), then stages, commits and moves the VRT like any single file, so a committed VRT never lists a tile that hasn’t arrived and a set that grows uploads only its new tiles. A <strong>partial</strong> tile set (<code>&lt;stem&gt;_partial.vrt</code>, tiles still being produced; see the POG page) is published the same way: its catalogue entry’s <code>lattice</code> carries <code>storage_form: tileset</code>, <code>tile_degrees</code>, <code>n_tiles</code> and <code>partial: true</code>, and its page marks it as partial with its tile count. A tile not yet produced reads as zero there, as an empty one does. When the set is finished its product is published under its own ref path (<code>&lt;stem&gt;.tif</code> or <code>&lt;stem&gt;.vrt</code>) and the partial one leaves the manifest. A tile set’s earlier versions aren’t archived yet: an archived VRT would have to keep the same relative layout under its <code>static/…/v&lt;release&gt;/</code> folder, tiles included.</p>
 <section id="the-catalogue-entry" class="level3">
 <h3 class="anchored" data-anchor-id="the-catalogue-entry">The catalogue entry</h3>
 <p>One immutable JSON file per dataset version, at <code>_catalogue/&lt;dataset_ref_path&gt;/&lt;release_id&gt;.json</code>. The release maps each dataset to its <code>dataset_sha256</code>, its <code>version</code>, and the <code>release</code> that published it, which names the entry to read:</p>
@@ -710,7 +714,7 @@ https://data.teemlabs.org/static/pyramids/ha_per_cell_3600sec/v2026_10_19_1.tif 
 </tr>
 <tr class="even">
 <td><code>license</code></td>
-<td>Licence identifier, and whether redistribution is permitted. The gate refuses a private-tier publication without a redistribution right. Only the identifier is recorded so far.</td>
+<td>Licence identifier, and whether redistribution is permitted. The gate refuses an internal-tier publication without a redistribution right. Only the identifier is recorded so far.</td>
 </tr>
 <tr class="odd">
 <td><code>description</code></td>
@@ -748,7 +752,7 @@ https://data.teemlabs.org/static/pyramids/ha_per_cell_3600sec/v2026_10_19_1.tif 
 <tbody>
 <tr class="odd">
 <td>Ref path</td>
-<td><code>lulc/esa/lulc_esa_2020_10sec.tif</code></td>
+<td><code>lulc/esa/lulc_esa_2020.tif</code></td>
 <td>What code uses. Human-readable and stable.</td>
 </tr>
 <tr class="even">
@@ -981,8 +985,8 @@ https://data.teemlabs.org/static/pyramids/ha_per_cell_3600sec/v2026_10_19_1.tif 
 <td>gate</td>
 </tr>
 <tr class="odd">
-<td>Redistribution permitted for the private tier</td>
-<td>private tier</td>
+<td>Redistribution permitted for the internal tier</td>
+<td>internal tier</td>
 <td>gate (not yet)</td>
 </tr>
 <tr class="even">
@@ -1000,7 +1004,7 @@ https://data.teemlabs.org/static/pyramids/ha_per_cell_3600sec/v2026_10_19_1.tif 
 <p><code>https://data.teemlabs.org</code> serves human-readable pages beside the data, built by <code>hb.write_base_data_index_pages</code> from the manifests and the latest release, and rebuilt by every real run of <code>publish_base_data.py</code>:</p>
 <ul>
 <li><code>index.html</code>, the landing page: a custom HTML page (<code>docs/base_data/_landing.html</code>) describing the collections (the top-level folders, with titles and text from <code>docs/base_data/_collections.yml</code>), the store, and how to read from it.</li>
-<li><code>&lt;folder&gt;/index.html</code> for every folder holding published datasets or above one: <code>docs/base_data/_folder_page.qmd</code> filled in and rendered by Quarto into one self-contained file. It shows the folder’s text, cards for its subfolders, its ingestion script’s docstring as an <strong>About</strong> section, and a table of its published manifest rows with each file’s version, release, size, resolution and archived versions. Metadata shared by every row is shown once.</li>
+<li><code>&lt;folder&gt;/index.html</code> for every folder holding published datasets or above one: <code>docs/base_data/_folder_page.qmd</code> filled in and rendered by Quarto into one self-contained file. It shows the folder’s text, a <strong>Metadata</strong> section (the metadata its rows share, and a table of its published manifest rows with each file’s version, release, size, resolution, archived versions and yml sidecar), cards for its subfolders, and its ingestion script’s docstring as <strong>Processing steps</strong>. Metadata shared by every row is shown once.</li>
 </ul>
 <p>The pages are cached for five minutes. R2 doesn’t serve <code>index.html</code> for a folder path, so a Cloudflare URL Rewrite rule on the zone appends <code>index.html</code> to any path ending in <code>/</code>. How to edit the pages is in <a href="../earth_economy_devstack/contributing_base_data.html#site-pages">Contributing Base Data</a>.</p>
 </section>
@@ -1053,7 +1057,7 @@ https://data.teemlabs.org/static/pyramids/ha_per_cell_3600sec/v2026_10_19_1.tif 
 <li><p>Their code refers to it by a ref path that starts with <code>base_data_submissions/</code>:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>p.emissions_factors_ref_path <span class="op">=</span> os.path.join(<span class="st">'base_data_submissions'</span>, <span class="st">'air_quality'</span>, <span class="st">'emissions_factors.csv'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div></li>
 <li><p><code>get_path</code> resolves <code>base_data_submissions/…</code> refs from the local submissions folder, then the mounted submissions drive. It never resolves them from R2.</p></li>
-<li><p><strong>Redirect after promotion.</strong> Promotion usually changes the ref path, because the rung suffix is added and the name standardised. The catalogue’s <code>provenance.promoted_from</code> records the submission path. When a <code>base_data_submissions/…</code> ref no longer resolves, <code>get_path</code> looks it up there, logs “promoted to <code>&lt;new ref path&gt;</code>; update your code”, and resolves to the promoted dataset. Code keeps working on the day of promotion.</p></li>
+<li><p><strong>Redirect after promotion.</strong> Promotion usually changes the ref path, because the name is standardised (and a rung suffix, if the submission had one, is dropped unless the dataset exists as separate files at several rungs). The catalogue’s <code>provenance.promoted_from</code> records the submission path. When a <code>base_data_submissions/…</code> ref no longer resolves, <code>get_path</code> looks it up there, logs “promoted to <code>&lt;new ref path&gt;</code>; update your code”, and resolves to the promoted dataset. Code keeps working on the day of promotion.</p></li>
 <li><p><a href="../earth_economy_devstack/contributing_base_data.html">Contributing Base Data</a> is rewritten to this design (2026-10-20). Until <code>get_path</code> searches the inbox, contributors resolve submission refs with <code>prepend_possible_dirs=[~/Files]</code>, as that page shows, and curators promote by hand.</p></li>
 </ul>
 <p><strong>The invariant this buys:</strong> local <code>~/Files/base_data/</code> holds catalogued files plus each dataset’s ingestion script and manifest. Any other file found there is unambiguously an orphan or a local modification, and the sync tool can say which.</p>
@@ -1140,7 +1144,7 @@ https://data.teemlabs.org/static/pyramids/ha_per_cell_3600sec/v2026_10_19_1.tif 
 </tr>
 <tr class="odd">
 <td>11</td>
-<td>R2 private</td>
+<td>R2 internal</td>
 <td>As 10, only if credentials are configured</td>
 <td>hash verified on download</td>
 </tr>
@@ -1164,7 +1168,7 @@ https://data.teemlabs.org/static/pyramids/ha_per_cell_3600sec/v2026_10_19_1.tif 
 <h2 class="anchored" data-anchor-id="subset-and-overview-reads">Subset and overview reads</h2>
 <section id="the-call" class="level3">
 <h3 class="anchored" data-anchor-id="the-call">The call</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>p.get_path(<span class="st">'lulc/esa/lulc_esa_2020_10sec.tif'</span>, rung<span class="op">=</span><span class="dv">900</span>, subset<span class="op">=</span>(<span class="op">-</span><span class="dv">130</span>, <span class="dv">40</span>, <span class="op">-</span><span class="dv">120</span>, <span class="dv">50</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>p.get_path(<span class="st">'lulc/esa/lulc_esa_2020.tif'</span>, rung<span class="op">=</span><span class="dv">900</span>, subset<span class="op">=</span>(<span class="op">-</span><span class="dv">130</span>, <span class="dv">40</span>, <span class="op">-</span><span class="dv">120</span>, <span class="dv">50</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
 <li><strong><code>rung=</code></strong> reads the stored overview for that rung (identified by its dimensions, A.1) instead of the base level. Over HTTP that is a handful of range requests rather than a full download. It must be a rung in the file’s overview chain.</li>
 <li><strong><code>subset=</code></strong> restricts the read to a window:</li>
@@ -1223,7 +1227,7 @@ https://data.teemlabs.org/static/pyramids/ha_per_cell_3600sec/v2026_10_19_1.tif 
 <ul>
 <li><strong>Public tier:</strong> <code>/vsicurl/https://data.teemlabs.org/&lt;ref_path&gt;</code> for the current version, or its <code>static/…/v&lt;release&gt;.&lt;ext&gt;</code> archive for a pinned older one. Window reads send <code>If-Match</code> with the ETag they started with, so a publication that replaces the file mid-read makes them restart rather than mix versions; full downloads are checked against the catalogue’s sha256.</li>
 <li><strong>Tile sets:</strong> <code>/vsicurl/</code> on the VRT at its plain path.</li>
-<li><strong>Private tier:</strong> <code>/vsis3/teems-private-data/&lt;ref_path&gt;</code> with the R2 endpoint and per-person credentials (see <a href="#tiers">Tiers</a>).</li>
+<li><strong>Internal tier:</strong> <code>/vsis3/teems-private-data/&lt;ref_path&gt;</code> with the R2 endpoint and a per-client token (see <a href="#tiers">Tiers</a>).</li>
 <li><strong>GDAL configuration</strong>, set by hazelbean around remote reads:</li>
 </ul>
 <table class="caption-top table">
@@ -1275,7 +1279,7 @@ https://data.teemlabs.org/static/pyramids/ha_per_cell_3600sec/v2026_10_19_1.tif 
 <section id="layout" class="level3">
 <h3 class="anchored" data-anchor-id="layout">Layout</h3>
 <p>One folder per source dataset, then one file per rung and extent:</p>
-<pre><code>base_data_cache/lulc/esa/lulc_esa_2020_10sec/
+<pre><code>base_data_cache/lulc/esa/lulc_esa_2020/
     900sec_40N_130W_10_10.tif
     900sec_20N_30E_30_60.tif
     10sec_40N_130W_10_10.tif
@@ -1315,7 +1319,7 @@ https://data.teemlabs.org/static/pyramids/ha_per_cell_3600sec/v2026_10_19_1.tif 
 <tr class="header">
 <th></th>
 <th>Public</th>
-<th>Private</th>
+<th>Internal</th>
 </tr>
 </thead>
 <tbody>
@@ -1327,30 +1331,41 @@ https://data.teemlabs.org/static/pyramids/ha_per_cell_3600sec/v2026_10_19_1.tif 
 <tr class="even">
 <td>Address</td>
 <td><code>https://data.teemlabs.org</code></td>
-<td>R2 S3 endpoint; later a Worker at a separate subdomain</td>
+<td>For scripts, the R2 S3 endpoint; for browsers, <code>https://internal.teemlabs.org</code></td>
 </tr>
 <tr class="odd">
 <td>Read access</td>
 <td>Anyone</td>
-<td>Per-person R2 token now; Worker-issued presigned URLs when access is sold</td>
+<td>For scripts, a read-only R2 token per client; for browsers, a login by email per person (Cloudflare Access)</td>
 </tr>
 <tr class="even">
 <td>GDAL path</td>
 <td><code>/vsicurl/</code></td>
-<td><code>/vsis3/</code>, or <code>/vsicurl/</code> with a presigned URL</td>
+<td><code>/vsis3/</code></td>
 </tr>
 <tr class="odd">
-<td>Catalogue</td>
-<td><code>_catalogue/</code> in its bucket</td>
-<td><code>_catalogue/</code> in its bucket</td>
+<td>Catalogue, releases, sidecars, pages</td>
+<td>In the public bucket</td>
+<td>In the public bucket too: only the files are behind the credentials</td>
 </tr>
 </tbody>
 </table>
 <ul>
-<li><strong>GDAL has no permission system of its own.</strong> It signs requests with whatever credentials it finds, and R2 decides. For the private tier, <code>machine.env</code> (never committed) holds <code>AWS_ACCESS_KEY_ID</code>, <code>AWS_SECRET_ACCESS_KEY</code>, <code>AWS_S3_ENDPOINT=&lt;account&gt;.r2.cloudflarestorage.com</code> and <code>AWS_VIRTUAL_HOSTING=FALSE</code>. Revoking a person’s token in the Cloudflare dashboard makes their next request fail with 403.</li>
-<li><strong>Enforced limits require a server.</strong> When access is sold, a Cloudflare Worker in front of the private bucket checks a subscriber key, issues short-lived presigned URLs, and enforces a byte quota per key per day. Limiting by extent is only practical through tiles: the private tier can serve tile sets only, and quota whole tiles.</li>
+<li><strong>One catalogue and one site list everything; the tier decides only who can fetch the bytes.</strong> (Decided and built 2026-11-20.) A release in the public bucket names every published dataset with its tier, and an internal dataset’s catalogue entry, yml sidecar and row on its folder’s page at data.teemlabs.org are public like any other: its name, description, size, licence and checksums can be read by anyone. Its row is marked “requires credentials” and its links go to <code>https://internal.teemlabs.org/&lt;ref path&gt;</code>, where the login is; a script reads the same ref path from <code>teems-private-data</code> with a token. The internal bucket holds only files (and their archived versions), no pages. Still to come: the unpublished rows listed the same way, as available on request.</li>
+<li><strong>A tier is about who may read, not how much.</strong> A download allowance (“free up to a size”, by bounding-box reads through <code>get_path</code>) would belong to an account, not to a file, so it is not a manifest value; it is the case for the Worker below. Every internal link and, when it is built, <code>get_path</code>’s internal read should go through <code>internal.teemlabs.org</code>, so that a Worker can later take over that address and meter by caller without a link or a client changing. Token holders read the bucket directly and stay unmetered.</li>
+<li><strong>A published dataset does not change tier in place.</strong> Publishing reports a row whose tier differs from the one it is published on as <code>tier_changed</code> and does nothing: retire it (<code>hb.retire_base_data</code>), then publish it on the new tier.</li>
+<li><strong>The unpublished tier has no address.</strong> An unpublished dataset has a manifest row, a readme and a place in the local <code>base_data</code>, and nothing in either bucket: publishing counts it and uploads nothing. It is the tier for files whose hosting cost is out of proportion to their use, and it is also what a dataset is while it waits to be published. Moving a row to <code>public</code> or <code>internal</code> later is one edit of its manifest.</li>
+<li><strong>GDAL has no permission system of its own.</strong> It signs requests with whatever credentials it finds, and R2 decides. For the internal tier, <code>machine.env</code> (never committed) holds <code>AWS_ACCESS_KEY_ID</code>, <code>AWS_SECRET_ACCESS_KEY</code>, <code>AWS_S3_ENDPOINT=&lt;account&gt;.r2.cloudflarestorage.com</code> and <code>AWS_VIRTUAL_HOSTING=FALSE</code>. Revoking a client’s token in the Cloudflare dashboard makes their next request fail with 403.</li>
+<li><strong>The internal bucket has two ways in, which do not affect each other.</strong> (Decided 2026-11-19; the Cloudflare side was set up and checked 2026-11-20, with one test image in the bucket.) Both read the same objects, so nothing is stored twice.
+<ul>
+<li><em>By script:</em> the S3 endpoint with an R2 Account API token, permission Object Read only, scoped to <code>teems-private-data</code>. One token per client, never shared between clients, so that one can be deleted without cutting off the others. A token reads the whole bucket and cannot be limited to a folder; it is a secret that whoever holds it can use, so it is delivered by a one-time secret link, never by email.</li>
+<li><em>By browser:</em> the custom domain <code>internal.teemlabs.org</code>, with a Cloudflare Access application in front of it (login by a code sent to the person’s email; the team domain is <code>internal-teemlabs-data.cloudflareaccess.com</code>). Its policy lists who may log in, by email address, in one Access group per client. Access can be limited by path, so a client can be held to certain folders. A custom domain serves a file by its exact URL and lists nothing, so browser users need pages of links.</li>
+<li><em>Order matters when a domain is attached.</em> Connecting a custom domain to a bucket makes the bucket public through it, so the Access application for that hostname is created first and the domain attached second, then checked from outside: a request without a login must be redirected to the login page, not answered with the file. The bucket’s <code>r2.dev</code> URL stays off.</li>
+<li><em>Neither stops a client passing on a file they have downloaded.</em> The licence terms are the control; the tokens and logins only decide who can fetch.</li>
+</ul></li>
+<li><strong>Enforced limits require a server.</strong> Neither way in meters use, and neither reports what was downloaded. If quotas are wanted when access is sold, a Cloudflare Worker in front of the internal bucket checks a subscriber key, issues short-lived presigned URLs, and enforces a byte quota per key per day; it is not planned otherwise. Limiting by extent is only practical through tiles: the private tier can serve tile sets only, and quota whole tiles.</li>
 <li><strong>The public tier needs no limit.</strong> Egress is free and requests are cheap.</li>
-<li><strong>A ref path exists in exactly one tier,</strong> so code never names a tier. <code>get_path</code> tries public, then private if credentials exist.</li>
+<li><strong>A ref path exists in exactly one tier,</strong> so code never names a tier. <code>get_path</code> tries public, then internal if credentials exist; an unpublished dataset resolves only from a local or shared copy.</li>
 </ul>
 </section>
 <section id="the-sync-and-status-tool" class="level2">
@@ -1482,8 +1497,8 @@ https://data.teemlabs.org/static/pyramids/ha_per_cell_3600sec/v2026_10_19_1.tif 
 </tr>
 <tr class="odd">
 <td>G</td>
-<td>Private tier: per-person tokens, then a Worker with byte quotas</td>
-<td>Cloudflare, hazelbean</td>
+<td>Internal tier. Done 2026-11-20: the bucket, a test token, the Access login at <code>internal.teemlabs.org</code>, and the three tier names in the manifests. Not built: publishing <code>tier=internal</code> rows, the client instructions, the internal pages of links (the plan is in <code>todo.md</code>). A Worker with byte quotas only if quotas are wanted.</td>
+<td>Cloudflare, hazelbean, devstack</td>
 </tr>
 </tbody>
 </table>
@@ -1496,7 +1511,7 @@ https://data.teemlabs.org/static/pyramids/ha_per_cell_3600sec/v2026_10_19_1.tif 
 <li><strong>Who the curators are,</strong> meaning who holds R2 write tokens.</li>
 <li><strong>Catalogue scale.</strong> One JSON file per dataset version, with full snapshots per release, is simple and adequate for thousands of datasets. If releases become large, snapshots can store only changes relative to their parent.</li>
 <li><strong>CORS</strong> on the public bucket, needed only if browser-based maps will read from it.</li>
-<li><strong>Private bucket name.</strong> <code>teems-private-data</code> is proposed to match <code>teems-public-data</code>; it is not created yet.</li>
+<li><strong>Internal bucket name.</strong> Settled: <code>teems-private-data</code>, matching <code>teems-public-data</code>, created 2026-11-20, before the tier was renamed internal (an R2 bucket cannot be renamed, only replaced).</li>
 <li><strong>Whether to keep the Google Cloud fallback (tier 12).</strong> It keeps refs working for users without a local copy until R2 is populated, but it serves data known to be out of date. The alternative is to drop it now and let uncatalogued refs fail with a clear message.</li>
 </ol>
 

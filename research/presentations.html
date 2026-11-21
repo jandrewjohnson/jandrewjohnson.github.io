@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>es_parameters_provenance – Justin Andrew Johnson</title>
+<title>Presentations – Justin Andrew Johnson</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -33,6 +33,8 @@ ul.task-list li input[type="checkbox"] {
 <script src="../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-listing/list.min.js"></script>
+<script src="../site_libs/quarto-listing/quarto-listing.js"></script>
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="../site_libs/quarto-html/popper.min.js"></script>
@@ -70,12 +72,70 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<script>
 
+  window.document.addEventListener("DOMContentLoaded", function (_event) {
+    const listingTargetEl = window.document.querySelector('#listing-listing .list');
+    if (!listingTargetEl) {
+      // No listing discovered, do not attach.
+      return; 
+    }
+
+    const options = {
+      valueNames: ['listing-date','listing-title','listing-description',{ data: ['index'] },{ data: ['categories'] },{ data: ['listing-date-sort'] },{ data: ['listing-file-modified-sort'] }],
+      
+      searchColumns: ["listing-title","listing-date","listing-description"],
+    };
+
+    window['quarto-listings'] = window['quarto-listings'] || {};
+    window['quarto-listings']['listing-listing'] = new List('listing-listing', options);
+
+    if (window['quarto-listing-loaded']) {
+      window['quarto-listing-loaded']();
+    }
+  });
+
+  window.addEventListener('hashchange',() => {
+    if (window['quarto-listing-loaded']) {
+      window['quarto-listing-loaded']();
+    }
+  })
+  </script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 <link rel="stylesheet" href="../styles.css">
 </head>
 
-<body class="nav-fixed quarto-light">
+<body class="nav-fixed fullcontent quarto-light">
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
@@ -108,6 +168,10 @@ ul.task-list li input[type="checkbox"] {
         <li>
     <a class="dropdown-item" href="../publications/index.html">
  <span class="dropdown-text">Publications</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../research/presentations.html">
+ <span class="dropdown-text">Presentations</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../books/index.html">
@@ -160,7 +224,7 @@ ul.task-list li input[type="checkbox"] {
  <span class="dropdown-text">SEALS</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../global_invest/index.html">
+    <a class="dropdown-item" href="../global_invest/index.qmd">
  <span class="dropdown-text">Global InVEST</span></a>
   </li>  
     </ul>
@@ -252,112 +316,56 @@ ul.task-list li input[type="checkbox"] {
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-        <nav id="TOC" role="doc-toc" class="toc-active">
-    <h2 id="toc-title">On this page</h2>
-   
-  <ul>
-  <li><a href="#where-the-es_parameters-values-come-from" id="toc-where-the-es_parameters-values-come-from" class="nav-link active" data-scroll-target="#where-the-es_parameters-values-come-from">Where the es_parameters values come from</a>
-  <ul class="collapse">
-  <li><a href="#erosion" id="toc-erosion" class="nav-link" data-scroll-target="#erosion">erosion</a></li>
-  <li><a href="#fire_protection" id="toc-fire_protection" class="nav-link" data-scroll-target="#fire_protection">fire_protection</a></li>
-  <li><a href="#air_filtration" id="toc-air_filtration" class="nav-link" data-scroll-target="#air_filtration">air_filtration</a></li>
-  <li><a href="#flood" id="toc-flood" class="nav-link" data-scroll-target="#flood">flood</a></li>
-  <li><a href="#local_climate_regulation" id="toc-local_climate_regulation" class="nav-link" data-scroll-target="#local_climate_regulation">local_climate_regulation</a></li>
-  <li><a href="#ntfp" id="toc-ntfp" class="nav-link" data-scroll-target="#ntfp">ntfp</a></li>
-  <li><a href="#crop_provision" id="toc-crop_provision" class="nav-link" data-scroll-target="#crop_provision">crop_provision</a></li>
-  <li><a href="#livestock_provision" id="toc-livestock_provision" class="nav-link" data-scroll-target="#livestock_provision">livestock_provision</a></li>
-  <li><a href="#pollination" id="toc-pollination" class="nav-link" data-scroll-target="#pollination">pollination</a></li>
-  <li><a href="#coastal_protection" id="toc-coastal_protection" class="nav-link" data-scroll-target="#coastal_protection">coastal_protection</a></li>
-  <li><a href="#landslide_mitigation" id="toc-landslide_mitigation" class="nav-link" data-scroll-target="#landslide_mitigation">landslide_mitigation</a></li>
-  </ul></li>
-  </ul>
-</nav>
-    </div>
+    
 <!-- main -->
-<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"></header>
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Presentations</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Slides from my public talks, newest first. Each title opens the slide deck.</p>
 
 
 
 
-<section id="where-the-es_parameters-values-come-from" class="level1">
-<h1>Where the es_parameters values come from</h1>
-<p>Provenance for the rows in <code>global_invest/input_template/es_parameters.csv</code>. It lives here rather than in the CSV because that file holds values a run reads, and a note is not a value: every one of these was being hydrated onto the ProjectFlow object as an attribute nothing read. The <code>*_source_url</code> and <code>*_source_archive_member</code> rows stay in the CSV, because a URL and an archive member name are values you can act on.</p>
-<section id="erosion" class="level2">
-<h2 class="anchored" data-anchor-id="erosion">erosion</h2>
-<p><strong><code>erosion_fao_gpv_iso3</code></strong> — the author’s processed FAOSTAT table, from the drive’s erosion folder</p>
-<p><strong><code>erosion_yield_bridge</code></strong> — alpha is the flat erosion-to-yield coefficient a GTAP sector falls back to when none of its crops has a coefficient (the 8% <code>damage_area</code> method hardcodes 0.08 and does not read it); yield_coefficient_fallback is what Method B uses for a crop with no coefficient of its own. They are the same 0.08 today and the code comment says they are the same bridge, but they answer different questions, so they are two rows rather than one. 19 of 46 crops take the fallback and 5 have no entry at all.</p>
-<p><strong><code>erosion_sdr_params</code></strong> — one calibration for both the static GEP and the dynamic shock path. They used to differ, with sdr_max and ic_0_param transposed between them; these are the dynamic values, the conventional Borselli pair.</p>
-<p><strong><code>erosion_threshold</code></strong> — threshold_high 11.0 t/ha/yr is the SES-11 severe-erosion threshold the account is named for, and threshold_low 2.0 the tolerable one. They decide which pixels count as severe, so they are the two rows most worth checking against the methodology before a run.</p>
-<p><strong><code>erosion_yield_reduction</code></strong> — 0.08 is the fallback yield response used when a crop has no row in the elasticity table. 19 of 46 crops take it, and 5 crops have no entry at all, so it is doing more work than a fallback should.</p>
-<p><strong><code>erosion_gdp_csv</code></strong> — World Bank NY.GDP.MKTP.CD, GDP in current US dollars, filtered to 2019. Staged rather than fetched per run because the World Bank revises it, which would move the erosion valuation without recording why.</p>
-</section>
-<section id="fire_protection" class="level2">
-<h2 class="anchored" data-anchor-id="fire_protection">fire_protection</h2>
-<p><strong><code>fire_panel</code></strong> — the district panel, from the drive Wildfires folder</p>
-</section>
-<section id="air_filtration" class="level2">
-<h2 class="anchored" data-anchor-id="air_filtration">air_filtration</h2>
-<p><strong><code>air_filtration_workbook</code></strong> — the committed workbook, from the drive air filtration folder</p>
-<p><strong><code>air_filtration_vsl</code></strong> — value of a statistical life per country, the price half of the air-quality valuation. Rebuilt from the workbook the group circulated; sandstorm prevention reads the same column.</p>
-</section>
-<section id="flood" class="level2">
-<h2 class="anchored" data-anchor-id="flood">flood</h2>
-<p><strong><code>flood_return_periods</code></strong> — the six on disk under floodplain_depth_v2_nowater/aligned_to_lulc, which is the reported 2024 hazard set with permanent water removed.</p>
-<p><strong><code>flood_input_reference</code></strong> — machine-specific, so these ship blank: base_data carries no global_invest/flood tree. On MSI they are under /projects/standard/jajohns/shared/flood_gep/inputs/. Three are not where a tidy layout would put them: the reported depths are floodplain_depth_v2_nowater/, the SPA ratio is in counterfactual_mosaic/, and the CN table is in counterfactual/ while the amplification rasters are in counterfactual_mosaic/.</p>
-<p><strong><code>flood_amplification_pattern</code></strong> — the staged files are global_amplification_<scenario>_rp<rp>.tif. The f0p3 and f0p5 variants beside them are alternative depth exponents; the unsuffixed file is the default.</rp></scenario></p>
-<p><strong><code>flood_country_dir</code></strong> — blank means each task writes its per-country tree into its own cur_dir. A machine holding an earlier run points these at it to reuse Section B rather than rebuild it.</p>
-<p><strong><code>flood_optional_tables</code></strong> — protection_path and protection_evidence_path are optional companions: blank means the table is not supplied, and the readers branch on None. When an evidence table IS given and has no ISO3 column the run stops, because which countries count as documented decides how much damage is truncated.</p>
-<p><strong><code>flood_skip_damage_tables</code></strong> — flood_tasks reads this with TWO different defaults – False at the run_valuation_chain call site and True at the GEP one – so the behaviour depended on which ran. The damage tables are prebuilt inputs and the inputs directory is not writable, so building them raises PermissionError; the deleted set_flood_paths set True. Setting it here makes both call sites agree</p>
-<p><strong><code>flood_divergent_defaults</code></strong> — apply_service_flow and report_protection_split are TRUE here and FALSE as getattr defaults in configure_valuation. The deleted set_flood_paths set both True, so the run behaviour was True while the code default said otherwise. Deleting it without moving these would have silently turned off the ecosystem attribution that produces ead_attributed_to_spa_usd2019</p>
-<p><strong><code>flood_valuation_settings</code></strong> — the Section D switches, moved out of configure_valuation on 2026-08-29 where they were getattr defaults in code. Code set before hydration WINS over the CSV – hydrate_es_parameters skips an attribute that is already set – so defaults living in code silently shadowed anything put here</p>
-<p><strong><code>flood_settings</code></strong> — the settings the module reads. iso3_list all means every country in the boundary layer; iso3_n 0 means all remaining; an MSI array runner overwrites start and n from SLURM_ARRAY_TASK_ID.</p>
-<p><strong><code>flood_gep_for_merge</code></strong> — the author export gep_calculation falls back to when the counterfactual chain has not run here: iso3_r250_label and gep_const2019_usd, $11.40bn over 162 non-zero countries, v2 2024 hazard. Produced by his scripts/export_gep_for_merge.py from step4e_flood_gep_USD2019.csv; that script is not carried here because the output is a base_data input like any other author artifact</p>
-</section>
-<section id="local_climate_regulation" class="level2">
-<h2 class="anchored" data-anchor-id="local_climate_regulation">local_climate_regulation</h2>
-<p><strong><code>local_climate_regulation_city_savings</code></strong> — the chain’s own per-country city-month valuations, one file per country: avoided kilowatt-hours, national price and their product</p>
-</section>
-<section id="ntfp" class="level2">
-<h2 class="anchored" data-anchor-id="ntfp">ntfp</h2>
-<p><strong><code>ntfp_roads_vector</code></strong> — the global roads layer the source module buffers, staged from its submission folder. The accessibility polygon is built from these geometries rather than from a rasterised road length, which is what the source does.</p>
-<p><strong><code>ntfp_countries_vector</code></strong> — the boundary polygons the source module takes its zonal statistics over. Burned onto the analysis grid rather than reprojected from an id raster, so a cell is assigned to the country whose polygon covers its centre.</p>
-<p><strong><code>ntfp_ndvi_mean</code></strong> — five-year mean NDVI from MODIS MOD13Q1 Collection 6.1 at 250 m over 2015 to 2019, quality masked and exported from Google Earth Engine. int16 storing NDVI times 10000, nodata -9999. Screens bare and sparse cells out of the land-cover forest mask.</p>
-<p><strong><code>ntfp_value_per_ha</code></strong> — derived from the public CWoN 2024 reproducibility package: the non-wood forest product annual value (forest_nontimber_annual_nwfp.dta) over the matching forest area (forest_nontimber_total_area.dta), per country and year. Note the areas differ in definition: CWoN prices over ITS forest area while the quantity we multiply is accessible forest from the ESA land cover, which is the source method’s own construction</p>
-</section>
-<section id="crop_provision" class="level2">
-<h2 class="anchored" data-anchor-id="crop_provision">crop_provision</h2>
-<p><strong><code>cwon_crop_coefficients</code></strong> — the CWoN land rental-rate coefficients, from the drive</p>
-</section>
-<section id="livestock_provision" class="level2">
-<h2 class="anchored" data-anchor-id="livestock_provision">livestock_provision</h2>
-<p><strong><code>cwon_crop_coefficients</code></strong> — the CWoN land rental-rate coefficients, from the drive</p>
-<p><strong><code>gleam_dmi</code></strong> — GLEAM 3 dry-matter intake per country, harvested from FAO’s public dashboard by the recipe in howto_harvest_gleam_intake.md. Carries all eight feed categories: the four the ruminant tables omit are served on the chicken and pig tables instead.</p>
-</section>
-<section id="pollination" class="level2">
-<h2 class="anchored" data-anchor-id="pollination">pollination</h2>
-<p><strong><code>pollination_crop_benefits_repo</code></strong> — the source author’s pipeline. The GEP value raster is his output, not a construction of ours: CropGrids harvested area times a Monfreda within-country yield pattern times FAO calibration. The raster is staged into base_data by hand when a base year he has not published is needed; docs/runbook_pollination_value_raster.md has the six commands. Deliberately not automated: running his pipeline from ours would make this the only task in the library that executes another repository code</p>
-<p><strong><code>pollination_fx</code></strong> — World Bank PA.NUS.FCRF, official exchange rate in local currency per US dollar, period average, fetched 2026-08-25. 7,149 rows over 214 countries and 1990 to 2024. Pinned rather than fetched per run because the World Bank revises the series, which would move the pollination total by whatever had changed since.</p>
-<p><strong><code>pollination_value_raster_dir</code></strong> — the precomputed baseline pollination-value raster the shock path resamples, poll_value_global_<year>usd.tif. Output of the source pipeline run once over Monfreda yields, CropGrids area, FAO producer prices and pollination-dependence ratios. Reused rather than rebuilt, so it has no URL and a person stages it.</year></p>
-<p><strong><code>pollination_crosswalk_m49_iso3</code></strong> — FAO M49 area codes to ISO3.</p>
-<p><strong><code>pollination_fao_classification</code></strong> — the FAO item classification.</p>
-<p><strong><code>pollination_crosswalk_fao_cropgrids</code></strong> — FAO items to CropGrids crop names.</p>
-</section>
-<section id="coastal_protection" class="level2">
-<h2 class="anchored" data-anchor-id="coastal_protection">coastal_protection</h2>
-<p><strong><code>coastal_protection_coral_reef</code></strong> — annual expected coastal-protection benefit of coral reefs, per country. Supplied by the author rather than computed here, which is why coastal protection is only half ours.</p>
-<p><strong><code>coastal_protection_gdp_deflator</code></strong> — GDP inflation deflator, for putting the mangrove and coral figures in one price year. The drive folder spells it gdp_inflation_delator, sic; staged under the corrected name.</p>
-</section>
-<section id="landslide_mitigation" class="level2">
-<h2 class="anchored" data-anchor-id="landslide_mitigation">landslide_mitigation</h2>
-<p><strong><code>landslide_elevation</code></strong> — elevation in metres, the slope input to the stability model. Read from the shared SEALS static regressors rather than a landslide copy, so the two models see one terrain.</p>
-<p><strong><code>landslide_lulc_path_template</code></strong> — the ESA land cover per year, formatted with the year. A template rather than a path because the task iterates data_processing_range.</p>
-
-
-</section>
-</section>
-
-</main> <!-- /main -->
+<div class="quarto-listing quarto-listing-container-default" id="listing-listing">
+<div class="list quarto-listing-default">
+<div class="quarto-post image-right" data-index="0" data-listing-date-sort="1795240800000">
+<div class="body">
+<h3 class="no-anchor listing-title">
+<a href="presentations/ai_in_research_marked.html" class="no-external">From chatbot to colleague: using AI in research</a>
+</h3>
+<div class="delink listing-description"><a href="presentations/ai_in_research_marked.html" class="no-external">
+<p>Department seminar, Applied Economics, University of Minnesota. How AI tools moved from a chat window to an agent that works inside the project, how nested CLAUDE.md files teach it our devstack, and why version control matters far more once an agent writes the code.</p>
+</a></div>
+</div>
+<div class="metadata">
+<a href="presentations/ai_in_research_marked.html" class="no-external">
+<div class="listing-date">
+November 21, 2026
+</div>
+</a>
+</div>
+</div>
+</div>
+<div class="listing-no-matching d-none">No matching items</div>
+</div></main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";

@@ -4173,6 +4173,10 @@ window.Quarto = {
  <span class="dropdown-text">Publications</span></a>
   </li>  
         <li>
+    <a class="dropdown-item" href="../../../research/presentations.html">
+ <span class="dropdown-text">Presentations</span></a>
+  </li>  
+        <li>
     <a class="dropdown-item" href="../../../books/index.html">
  <span class="dropdown-text">Books</span></a>
   </li>  
@@ -4223,7 +4227,7 @@ window.Quarto = {
  <span class="dropdown-text">SEALS</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../../../global_invest/index.html">
+    <a class="dropdown-item" href="../../../global_invest/index.qmd">
  <span class="dropdown-text">Global InVEST</span></a>
   </li>  
     </ul>
@@ -4320,13 +4324,18 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#quantity" id="toc-quantity" class="nav-link active" data-scroll-target="#quantity">Quantity</a></li>
+  <li><a href="#source" id="toc-source" class="nav-link active" data-scroll-target="#source">Source</a></li>
+  <li><a href="#quantity" id="toc-quantity" class="nav-link" data-scroll-target="#quantity">Quantity</a></li>
+  <li><a href="#six-areas-from-fra-2010" id="toc-six-areas-from-fra-2010" class="nav-link" data-scroll-target="#six-areas-from-fra-2010">Six areas from FRA 2010</a></li>
   <li><a href="#price" id="toc-price" class="nav-link" data-scroll-target="#price">Price</a></li>
   <li><a href="#valuation" id="toc-valuation" class="nav-link" data-scroll-target="#valuation">Valuation</a></li>
+  <li><a href="#alternatives" id="toc-alternatives" class="nav-link" data-scroll-target="#alternatives">Alternatives</a></li>
   <li><a href="#inputs" id="toc-inputs" class="nav-link" data-scroll-target="#inputs">Inputs</a></li>
   <li><a href="#output" id="toc-output" class="nav-link" data-scroll-target="#output">Output</a></li>
+  <li><a href="#coverage" id="toc-coverage" class="nav-link" data-scroll-target="#coverage">Coverage</a></li>
+  <li><a href="#reproduction" id="toc-reproduction" class="nav-link" data-scroll-target="#reproduction">Reproduction</a></li>
+  <li><a href="#alternatives-measured" id="toc-alternatives-measured" class="nav-link" data-scroll-target="#alternatives-measured">Alternatives, measured</a></li>
   <li><a href="#method-constants" id="toc-method-constants" class="nav-link" data-scroll-target="#method-constants">Method constants</a></li>
-  <li><a href="#taken-as-given" id="toc-taken-as-given" class="nav-link" data-scroll-target="#taken-as-given">Taken as given</a></li>
   <li><a href="#what-is-open" id="toc-what-is-open" class="nav-link" data-scroll-target="#what-is-open">What is open</a></li>
   </ul>
 </nav>
@@ -4353,50 +4362,187 @@ window.Quarto = {
 </header>
 
 
-<p>Non-timber forest products cover what forests yield other than wood. The account values them per hectare of forest people can actually reach. The base year is 2019 and the price convention recorded in <code>es_config.csv</code> is <code>value per accessible hectare</code>.</p>
+<p>Non-timber forest products cover what forests yield other than wood. The account values them as the non-wood forest product (NWFP) value per hectare times each country’s FAO total forest. The base year is 2019 and the price convention recorded in <code>es_config.csv</code> is <code>value per hectare of total forest</code>. No share is taken out for human inputs (λ = 1), as the write-up states: the per-hectare value already embeds it.</p>
+<section id="source" class="level2">
+<h2 class="anchored" data-anchor-id="source">Source</h2>
+<p>The rate is IUCN’s NWFP value per hectare per country, the series CWoN 2024 publishes (<code>nontimber_price_iucn_edited.csv</code>, equal to IUCN’s 2019 series in all 232 countries it covers). The source report, <em>Global Assessment of the Economic Value of Non-Wood Forest Ecosystem Services</em> (World Bank P178446), predicts the value on the NWFP service area, averages it over each country’s total forest (PDF page 61, printed 53) and multiplies by FAO total forest (PDF page 63, printed 55). CWoN’s code does the same (<code>forest_nontimber.do</code> line 340), and its comment calls the published value an average “per hectare of forest, by country” (<code>tornqvist_index_master.do</code> line 156). The account follows that construction.</p>
+<p>The write-up is <code>Non-Timber Forest Product Provision.docx</code> in the shared folder of current write-ups (version of 29 October 2026). The registered author code is <code>Observarun/geo-ntfp</code> at <code>928dc21</code>, a fork of <code>martaszk/geo_ntfp</code>. It multiplies the rate by accessible forest, which the account reports as a comparison table.</p>
+</section>
 <section id="quantity" class="level2">
 <h2 class="anchored" data-anchor-id="quantity">Quantity</h2>
-<p>Hectares of accessible forest. Forest is the ESA CCI class range 50 to 90 inclusive. Accessible means inside a 10 km buffer around roads and rivers. The source repository, <code>geo_ntfp</code>, implements that intersection two ways, a vector-buffer calculation and a distance-raster calculation, and commits no output from either. The library therefore runs both variants and presents both, following the pattern fire protection uses for its variants.</p>
+<p>FAO total forest per country in 2019, in hectares, written by <code>fao_forest</code>:</p>
+<ul>
+<li>FAO FRA 2020 for every country, interpolated linearly between 2015 and 2020, which is CWoN’s rule (<code>forest_timber_depletion.do</code> line 518). FRA 2020 reports thousand hectares, so the value is multiplied by 1,000 (236 countries).</li>
+<li>A country FRA 2020 cannot give stays missing (14 countries). Nothing is filled from the land cover or from CWoN, and nothing is set to zero that FRA does not report as zero.</li>
+</ul>
+<p>The area CWoN publishes (<code>forest_nontimber_total_area.xlsx</code>, 151 countries in 2019) is the area its own NWFP value multiplies. <code>cwon_forest</code> writes it for the comparison below, and the account’s value does not read it. It equals FRA 2020 interpolated in 145 of the 151, 115 bit for bit and 30 to within a billionth. The other six are from FRA 2010, as the next section sets out.</p>
+<p>Both files are copied unchanged from the CWoN 2024 reproducibility package (FR_WLD_2024_195) into <code>base_data/global_invest/ntfp/cwon_2024_forest_area/</code>, with their SHA-256 and provenance. <code>es_parameters.csv</code> names the package ZIP and the member for each, so <code>utilities.download_missing_inputs</code> fetches either where it is not staged.</p>
+</section>
+<section id="six-areas-from-fra-2010" class="level2">
+<h2 class="anchored" data-anchor-id="six-areas-from-fra-2010">Six areas from FRA 2010</h2>
+<p>CWoN’s code ranks FRA 2020 first. It reads FRA 2010 for 1970 to 2010, overwrites every year FRA 2020 reports (<code>forest_timber_depletion.do</code> line 511), then interpolates and extrapolates the rest (line 518). Yet for BOL, CIV, CZE, GBR, MKD and SWZ the published 2019 area is FRA 2010’s 2005 to 2010 trend extrapolated to 2019, to the hectare, not FRA 2020.</p>
+<p>The cause is in how FRA 2020 rows get a country code. The block keeps only the <code>name</code> column (line 440) and maps by hand the names its lookup cannot read (lines 450 to 464), testing a variable <code>country</code>. With no such variable, Stata reads <code>country</code> as an abbreviation of <code>countrycode</code>, which is empty for exactly these rows, so no mapping applies. The rows without a code are dropped (line 469), and these countries keep only their FRA 2010 years. Across CWoN’s whole 2019 series, 199 of 209 areas are FRA 2020 and 10 are FRA 2010 extrapolated. The 10 are every published country whose FRA 2020 name is mapped by hand (the six, CPV and VEN) and two names the code never maps (MAF and MNP). The hand mappings that name a form FRA 2020 does not use (ETH, SDN, TUR, TZA) change nothing, since the lookup reads FRA 2020’s own names for these four, and they stay on FRA 2020.</p>
+<p>The account values these six on FRA 2020, like every other country, because FRA 2020 is the vintage CWoN’s code ranks first and their FRA 2010 areas come from a matching fault. The previous rule, CWoN’s published area where CWoN has one and FRA 2020 elsewhere, valued the same 223 countries at $31,809,823,610.73, which is $71,924,158.11 more than the account. CWoN’s published areas alone cover 149 of them, at $30,281,055,011.16 against the account’s $30,209,130,853.06 there. The whole difference is in the six:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 26%">
+<col style="width: 26%">
+<col style="width: 26%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Country</th>
+<th style="text-align: right;">CWoN area (ha)</th>
+<th style="text-align: right;">FRA 2020 (ha)</th>
+<th style="text-align: right;">Account minus CWoN area (USD)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>CIV</td>
+<td style="text-align: right;">10,399,400</td>
+<td style="text-align: right;">2,949,598</td>
+<td style="text-align: right;">−58,314,162.51</td>
+</tr>
+<tr class="even">
+<td>BOL</td>
+<td style="text-align: right;">54,427,600</td>
+<td style="text-align: right;">51,072,452</td>
+<td style="text-align: right;">−19,132,707.02</td>
+</tr>
+<tr class="odd">
+<td>SWZ</td>
+<td style="text-align: right;">602,600</td>
+<td style="text-align: right;">496,348</td>
+<td style="text-align: right;">−712,907.61</td>
+</tr>
+<tr class="even">
+<td>MKD</td>
+<td style="text-align: right;">1,039,400</td>
+<td style="text-align: right;">1,000,072</td>
+<td style="text-align: right;">−155,333.86</td>
+</tr>
+<tr class="odd">
+<td>CZE</td>
+<td style="text-align: right;">2,675,000</td>
+<td style="text-align: right;">2,675,350</td>
+<td style="text-align: right;">+6,243.71</td>
+</tr>
+<tr class="even">
+<td>GBR</td>
+<td style="text-align: right;">2,945,800</td>
+<td style="text-align: right;">3,183,000</td>
+<td style="text-align: right;">+6,384,709.19</td>
+</tr>
+</tbody>
+</table>
+<p>The other 145 CWoN areas move the total by a hundred-millionth of a dollar.</p>
 </section>
 <section id="price" class="level2">
 <h2 class="anchored" data-anchor-id="price">Price</h2>
-<p>The CWoN 2024 non-wood forest product value per hectare per country, in current USD, read at the GEP base year.</p>
+<p>The rate at the GEP base year from <code>nontimber_price_iucn_edited.csv</code>, in current USD, unadjusted.</p>
 </section>
 <section id="valuation" class="level2">
 <h2 class="anchored" data-anchor-id="valuation">Valuation</h2>
-<p><code>ntfp_gep_by_country</code> filters the value series to the base year, joins it onto the accessible-area table by country label, and multiplies:</p>
+<p><code>gep_calculation</code> joins the rate onto the FAO area by country label and multiplies:</p>
 <p><span class="math display">\[
-\text{NTFP GEP} = \text{accessible forest (ha)} \times \text{NWFP value (USD/ha)}
+\text{NTFP GEP} = \text{FAO total forest (ha)} \times \text{NWFP value (USD/ha)}
 \]</span></p>
-<p>The function is in place and unit-tested.</p>
+<p>A missing area or rate gives a missing value, and a zero of either gives zero.</p>
+</section>
+<section id="alternatives" class="level2">
+<h2 class="anchored" data-anchor-id="alternatives">Alternatives</h2>
+<p>Each is its own task and table, run by the same tree with no switch, and none is the account’s value.</p>
+<ul>
+<li><code>divide_by_five_sensitivity</code> writes <code>gep_by_country_divide_by_five.csv</code>. It divides the rate by five for the Democratic Republic of the Congo, Mozambique and the Central African Republic, as CWoN’s code does at <code>forest_nontimber.do</code> line 305 with no reason given. The countries and the divisor are <code>ntfp_divide_by_five_labels</code> and <code>ntfp_divide_by_five_divisor</code> in <code>es_parameters.csv</code>.</li>
+<li><code>cwon_forest</code> and <code>cwon_forest_comparison</code> write <code>cwon_forest_ha_by_country.csv</code> and <code>gep_by_country_cwon_forest.csv</code>, the rate times the area CWoN publishes, for the 149 countries CWoN values that carry a rate. It reproduces CWoN’s own value (below).</li>
+<li><code>esa_forest</code> and <code>esa_forest_sensitivity</code> write <code>esa_forest_ha_by_country.csv</code> and <code>gep_by_country_esa_forest.csv</code>. They value all mapped ESA forest, classes 50 to 90 with the NDVI screen, on the account grid, wherever a road or river reaches it or not. The comparison of the area source with the reach rests on this table.</li>
+<li><code>accessible_forest</code> and <code>accessible_forest_valuation</code> write <code>accessible_forest_ha_by_country.csv</code> and <code>gep_by_country_accessible_forest.csv</code>, the earlier valuation, kept for comparison.</li>
+</ul>
+<p>The ESA and accessible forest tasks read global rasters on the account grid. Forest is ESA CCI 2019 land cover, classes 50 to 90 inclusive, kept where the 2015 to 2019 mean NDVI (MODIS MOD13Q1) is at least 0.20. A cell with no NDVI is dropped, and the floor is compared in the raster’s own integers. Cell hectares come from <code>ha_per_cell_10sec.tif</code>, and a cell belongs to the country whose boundary covers its centre. Accessible means within 10 km of a road (GRIP4, Meijer et al. 2018, all 25,758,453 lines, <code>grip4_global_roads.gpkg</code>) or a river (Natural Earth 10 m centre lines), measured in metres at each latitude up to 84 degrees. Both tasks run on the cluster and skip once their table exists.</p>
 </section>
 <section id="inputs" class="level2">
 <h2 class="anchored" data-anchor-id="inputs">Inputs</h2>
-<p>From <code>es_parameters.csv</code>, scoped to the <code>ntfp</code> service:</p>
-<ul>
-<li><code>ntfp_roads_region1_path</code>, the GRIP4 Region 1 vector geodatabase, with a <code>_source_url</code> row pointing at the public PBL download.</li>
-</ul>
+<p>From <code>es_parameters.csv</code>, scoped to the <code>ntfp</code> service: <code>ntfp_value_per_ha_path</code> and <code>ntfp_fra_forest_input_path</code> for the account’s value, <code>ntfp_cwon_forest_area_input_path</code> for the comparison, <code>ntfp_divide_by_five_labels</code> and <code>ntfp_divide_by_five_divisor</code> for that sensitivity, and <code>ntfp_roads_vector_path</code>, <code>ntfp_rivers_path</code> and <code>ntfp_ndvi_mean_path</code> for the forest rasters. Each carries its source in a <code>_source</code> or <code>_source_note</code> row. The two FAO inputs also carry a <code>_source_url</code> and <code>_source_archive_member</code>. The rate table is not in the CWoN package, and its note names the public file whose values it carries, <code>Input_data/nontimber_ecosystem_services_iucn.csv</code> of <code>martaszk/geo_ntfp</code>, equal in all 6,032 cells. The land cover is the <code>es_config.csv</code> row’s <code>gep_lulc_input_path</code>, <code>lulc/esa/lulc_esa_2019.tif</code>.</p>
 </section>
 <section id="output" class="level2">
 <h2 class="anchored" data-anchor-id="output">Output</h2>
-<p><code>gep_by_country_base_year.csv</code> in the <code>gep_calculation</code> task directory, holding the country label, the accessible forest hectares, the value per hectare and <code>ntfp_gep</code>. It is not yet produced.</p>
+<p><code>gep_calculation</code> writes <code>gep_by_country_base_year.csv</code> into its own task directory, holding the r250 identifiers and attributes, <code>fao_forest_ha</code>, <code>fao_forest_source</code>, <code>nwfp_value_per_ha</code>, <code>ntfp_gep</code> and <code>year</code>.</p>
+</section>
+<section id="coverage" class="level2">
+<h2 class="anchored" data-anchor-id="coverage">Coverage</h2>
+<p>One row for each of the account’s 250 countries, base year 2019, in 2019 USD. $31,737,899,452.62 over 223 valued countries, 211 positive and 12 zero, on 4.06 billion FAO hectares.</p>
+<ul>
+<li>12 are zero. Nine have a zero rate in the published rate table (AIA, BMU, COK, FSM, GRL, KIR, MYT, SJM, SPM), so their value is zero for any area, and FAO reports zero forest in three (FLK, GIB, QAT).</li>
+<li>18 are missing because the rate table has no row for them (ATA, BLM, BVT, CCK, ESH, HMD, IOT, KWT, MAF, MCO, MDV, MHL, MSR, NRU, PCN, TKL, TUV, VAT).</li>
+<li>9 carry a rate and no FAO area. FRA 2020 counts Åland under Finland and Hong Kong and Macao under China (FRA 2020 main report, page 5). Serbia’s series includes Kosovo, whose 461 thousand hectares are part of the 2010 total in FRA 2010’s Serbia report, the total FRA 2020 repeats. The forest of ALA, HKG, MAC and XKX therefore enters the account in FIN, CHN and SRB, at those countries’ rates. TWN, CXR, ATF, SGS and UMI are outside FRA 2020. SGS and UMI have a zero rate in the published table.</li>
+</ul>
+<p>Against the earlier valuation, 7 positive values become missing (TWN $63.87M, XKX $2.32M, ALA $1.34M, HKG $1.31M, CXR $0.39M, MAC and ATF), 3 become zero (FLK, GIB, QAT), 3 zeros become positive because FAO reports forest where no ESA forest is accessible (EGY, MLT, MRT), and SGS and UMI go from zero to missing.</p>
+</section>
+<section id="reproduction" class="level2">
+<h2 class="anchored" data-anchor-id="reproduction">Reproduction</h2>
+<p>The comparison table, the rate times CWoN’s own areas, gives $30,281,055,011.16 on the 149 countries CWoN values in 2019. It equals CWoN’s published value to within $0.40 in 146 of them and is five times it in COD, MOZ and CAF, whose rate CWoN divides by five and the account does not. With the divide-by-five applied to it, the total is $28,877,638,160.27, against CWoN’s published $28,877,638,160.26, at most $0.40 apart in any country. The rate file prints IUCN’s float32 values to 10 significant digits, and with the float32 values the largest gap is a millionth of a dollar. On the account’s FRA 2020 areas, the divide-by-five table equals CWoN’s published value to within $0.40 in 143 of the 149 and differs in the six areas CWoN took from FRA 2010.</p>
+</section>
+<section id="alternatives-measured" class="level2">
+<h2 class="anchored" data-anchor-id="alternatives-measured">Alternatives, measured</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 27%">
+<col style="width: 36%">
+<col style="width: 36%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>USD 2019</th>
+<th style="text-align: right;">All valued countries</th>
+<th style="text-align: right;">149 countries CWoN values</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Account, FAO FRA 2020 total forest</td>
+<td style="text-align: right;">31,737,899,452.62 (223)</td>
+<td style="text-align: right;">30,209,130,853.06</td>
+</tr>
+<tr class="even">
+<td>CWoN’s published forest area</td>
+<td style="text-align: right;">30,281,055,011.16 (149)</td>
+<td style="text-align: right;">30,281,055,011.16</td>
+</tr>
+<tr class="odd">
+<td>Divide-by-five on FAO forest</td>
+<td style="text-align: right;">30,334,482,601.73 (223)</td>
+<td style="text-align: right;">28,805,714,002.16</td>
+</tr>
+<tr class="even">
+<td>All mapped ESA forest</td>
+<td style="text-align: right;">28,698,224,200.33 (232)</td>
+<td style="text-align: right;">27,198,510,413.08</td>
+</tr>
+<tr class="odd">
+<td>Accessible ESA forest, earlier valuation</td>
+<td style="text-align: right;">20,491,261,549.18 (232)</td>
+<td style="text-align: right;">19,435,175,714.64</td>
+</tr>
+</tbody>
+</table>
+<p>On the 149 countries, accessibility accounts for $7.76bn of the $10.77bn between the last row and the first, and the area source, ESA forest against FAO statistics, for $3.01bn. ESA forest exceeds FAO forest in 55 of the 149.</p>
 </section>
 <section id="method-constants" class="level2">
 <h2 class="anchored" data-anchor-id="method-constants">Method constants</h2>
 <ul>
-<li><code>NTFP_ACCESS_BUFFER_M = 10_000</code>, the accessibility buffer around roads and rivers.</li>
-<li><code>ESA_FOREST_CLASS_MIN = 50</code> and <code>ESA_FOREST_CLASS_MAX = 90</code>, the inclusive ESA CCI forest class range.</li>
+<li><code>NTFP_ACCESS_BUFFER_M = 10_000</code>, the accessibility reach around roads and rivers.</li>
+<li><code>ESA_FOREST_CLASS_MIN = 50</code> and <code>ESA_FOREST_CLASS_MAX = 90</code>, the inclusive forest class range.</li>
+<li><code>NDVI_MIN_THRESHOLD = 0.20</code>, the vegetation floor.</li>
 </ul>
-</section>
-<section id="taken-as-given" class="level2">
-<h2 class="anchored" data-anchor-id="taken-as-given">Taken as given</h2>
-<p>The CWoN NWFP value-per-hectare series.</p>
 </section>
 <section id="what-is-open" class="level2">
 <h2 class="anchored" data-anchor-id="what-is-open">What is open</h2>
-<p>The accessibility raster stage is being ported and is not yet built, so <code>gep_calculation</code> raises <code>NotImplementedError</code> naming exactly what is missing rather than emitting a partial number.</p>
-<p>The committed roads file is unusable, because only the sidecar files were committed and the <code>.shp</code> itself never was. The accessibility stage therefore runs on a public global roads dataset, and the original roads file remains a replication ask.</p>
-<p>The CWoN value-per-hectare table has no <code>es_parameters.csv</code> row yet, so the price side of the valuation has no recorded path.</p>
+<ul>
+<li>The divide-by-five. No reason for it is stated in CWoN’s code, the source report, the package documents or the CWoN 2024 report. It stays a separate sensitivity until one is found.</li>
+<li>Taiwan. FRA 2020 does not cover it, and the national inventory completed in 2015 reports 2.197 million hectares. The account leaves it missing.</li>
+</ul>
 
 
 </section>

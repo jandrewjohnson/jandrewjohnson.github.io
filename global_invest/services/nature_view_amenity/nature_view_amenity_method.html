@@ -4173,6 +4173,10 @@ window.Quarto = {
  <span class="dropdown-text">Publications</span></a>
   </li>  
         <li>
+    <a class="dropdown-item" href="../../../research/presentations.html">
+ <span class="dropdown-text">Presentations</span></a>
+  </li>  
+        <li>
     <a class="dropdown-item" href="../../../books/index.html">
  <span class="dropdown-text">Books</span></a>
   </li>  
@@ -4223,7 +4227,7 @@ window.Quarto = {
  <span class="dropdown-text">SEALS</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../../../global_invest/index.html">
+    <a class="dropdown-item" href="../../../global_invest/index.qmd">
  <span class="dropdown-text">Global InVEST</span></a>
   </li>  
     </ul>
@@ -4320,10 +4324,15 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#quantity" id="toc-quantity" class="nav-link active" data-scroll-target="#quantity">Quantity</a></li>
+  <li><a href="#source" id="toc-source" class="nav-link active" data-scroll-target="#source">Source</a></li>
+  <li><a href="#quantity" id="toc-quantity" class="nav-link" data-scroll-target="#quantity">Quantity</a></li>
   <li><a href="#price" id="toc-price" class="nav-link" data-scroll-target="#price">Price</a></li>
   <li><a href="#valuation" id="toc-valuation" class="nav-link" data-scroll-target="#valuation">Valuation</a></li>
   <li><a href="#inputs" id="toc-inputs" class="nav-link" data-scroll-target="#inputs">Inputs</a></li>
+  <li><a href="#output" id="toc-output" class="nav-link" data-scroll-target="#output">Output</a></li>
+  <li><a href="#coverage" id="toc-coverage" class="nav-link" data-scroll-target="#coverage">Coverage</a></li>
+  <li><a href="#reproduction" id="toc-reproduction" class="nav-link" data-scroll-target="#reproduction">Reproduction</a></li>
+  <li><a href="#what-is-open" id="toc-what-is-open" class="nav-link" data-scroll-target="#what-is-open">What is open</a></li>
   </ul>
 </nav>
     </div>
@@ -4349,15 +4358,19 @@ window.Quarto = {
 </header>
 
 
-<p>Urban and coastal nature is valued as the room-price premium hotel guests pay for a natural view. Within one hotel on one date, a sea-, mountain-, lake- or garden-view room prices above a comparable room without the view; that difference is a market price for the view itself, because brand, location, star rating and service difference out inside the hotel. The base year is 2019.</p>
-<p>⚠ Two of the owner’s conventions are kept and named rather than changed: the room prices are scraped at the submission’s own booking dates and applied to 2019 room-nights, and one uniform mean occupancy (from the 106 reporting countries in the UN Tourism table) applies to every country. Because the scrape is 2026 money, the published figure deflates it to 2019 by the shared US CPI factor; the owner-vintage reading is kept beside it and is what the replication anchor holds at.</p>
+<p>Urban and coastal nature is valued as the room-price premium hotel guests pay for a natural view. Within one hotel on one date, a sea-, mountain-, lake- or garden-view room prices above a comparable room without the view. That difference is a market price for the view itself, because brand, location, star rating and service difference out inside the hotel. The base year is 2019. No share is taken out for human inputs (λ = 1), so the whole premium is attributed to the view.</p>
+<section id="source" class="level2">
+<h2 class="anchored" data-anchor-id="source">Source</h2>
+<p>The method, code and data are the CAS team’s September 2026 submission (Baolong Han), staged in <code>base_data/global_invest/cas_submission_2026_09/hotel_scenic/</code>: the methodology document (<code>Methods_for_Estimating_Hotel_Scenic_View_Premium_Value.docx</code>), the code (<code>04_Hotel_Scenic_View_Premium_Code</code>, scripts 01 to 03 and the <code>scenic_premium</code> package), the inputs and the owner’s results. This module ports steps 02 and 03 of that code. Step 01, which builds the comparable groups from the raw scrape, is taken as given.</p>
+<p>Two of the owner’s conventions are kept and named rather than changed: the room prices are scraped at the submission’s own booking dates and applied to 2019 room-nights, and one uniform mean occupancy (from the 106 reporting countries in the UN Tourism table) applies to every country. Because the scrape is 2026 money, the published figure deflates it to 2019 by the shared US CPI factor, the ratio of annual means of FRED’s CPIAUCSL. The staged series holds all twelve months of 2019 (mean 255.652583) but only January to August of 2026 (mean 331.279875), so the 2026 figure is the mean of the months available, not a completed annual average, and the factor 0.771712 rests on it. The owner-vintage reading is kept beside it and is what the replication anchor holds at.</p>
+</section>
 <section id="quantity" class="level2">
 <h2 class="anchored" data-anchor-id="quantity">Quantity</h2>
-<p>The country’s hotel room-nights carrying a natural view: UN Tourism hotel rooms 2019, times the uniform mean occupancy, times 365, times the scenic-room share – the natural-view share of displayed room availability in the sample, over records with a positive price and availability.</p>
+<p>The country’s hotel room-nights carrying a natural view: UN Tourism hotel rooms 2019, times the uniform mean occupancy, times 365, times the scenic-room share, the natural-view share of displayed room availability in the sample, over records with a positive price and availability.</p>
 </section>
 <section id="price" class="level2">
 <h2 class="anchored" data-anchor-id="price">Price</h2>
-<p>The unit price difference per room-night: within each of the 7,270 comparable groups (same hotel, date and room configuration), the mean natural-view price minus the mean comparable non-view price. Groups outside three Excel-inclusive interquartile ranges of the log price ratio, or with a negative premium, are dropped (<code>5,213</code> kept); the country figure weights each group’s difference by its scenic-room availability.</p>
+<p>The unit price difference per room-night: within each of the 7,270 comparable groups (same hotel, date and room configuration), the mean natural-view price minus the mean comparable non-view price. Groups outside three Excel-inclusive interquartile ranges of the log price ratio, or with a negative premium, are dropped (<code>5,213</code> kept). The country figure weights each group’s difference by its scenic-room availability.</p>
 </section>
 <section id="valuation" class="level2">
 <h2 class="anchored" data-anchor-id="valuation">Valuation</h2>
@@ -4369,6 +4382,27 @@ window.Quarto = {
 <section id="inputs" class="level2">
 <h2 class="anchored" data-anchor-id="inputs">Inputs</h2>
 <p>All paths and parameters come from <code>es_parameters.csv</code> under the <code>nature_view_amenity</code> service key: the raw room-price sample (read only for the coordinate-to-country mapping), the analysis-ready comparable-group workbook, the country mapping, the UN Tourism room inventory and the owner’s reference, each with a source row beside it.</p>
+</section>
+<section id="output" class="level2">
+<h2 class="anchored" data-anchor-id="output">Output</h2>
+<p><code>gep_calculation</code> writes <code>gep_by_country_base_year.csv</code> into its own task directory, holding the r250 identifiers and attributes, <code>year</code>, <code>nature_view_amenity_gep</code> (2019 USD), <code>nature_view_amenity_gep_owner_vintage</code> (the scrape’s money), <code>nature_view_amenity_gep_reference</code> (the owner’s results), <code>hotel_rooms</code>, <code>scenic_room_share</code>, <code>unit_price_difference</code> and <code>note</code>.</p>
+</section>
+<section id="coverage" class="level2">
+<h2 class="anchored" data-anchor-id="coverage">Coverage</h2>
+<p>The published table is one row for each of the account’s 250 countries, base year 2019, in constant 2019 USD. 124 carry a value, totalling $46,093,042,760.96, and 126 are missing, with no zeros. A country is missing when it lacks any of the three inputs, and the <code>note</code> column names which: a hotel-room count in the UN Tourism table (102 lack one), sampled room records (31) or a comparable group that survives the filters (73).</p>
+</section>
+<section id="reproduction" class="level2">
+<h2 class="anchored" data-anchor-id="reproduction">Reproduction</h2>
+<p>From the owner’s analysis-ready workbook the module reproduces the owner’s own intermediate and final results: unit price differences for 177 countries, scenic-room shares for 219 and annual values for 124, each within a relative 2e-14 (largest 1.8e-14), with the same missing countries. The owner-vintage total is $59,728,312,716.92, and the CPI factor gives the published $46,093,042,760.96. The raw scrape and step 01 are not rerun.</p>
+</section>
+<section id="what-is-open" class="level2">
+<h2 class="anchored" data-anchor-id="what-is-open">What is open</h2>
+<ul>
+<li>The methodology document is not yet in the shared folder of current write-ups.</li>
+<li>A room carrying only the platform’s generic “View” label counts as a natural view, as the methodology states.</li>
+<li>The service covers hotel guests only. Views from homes and workplaces are outside it.</li>
+<li>The occupancy is one mean for every country, and the room prices are 2026 scrape prices applied to 2019 room-nights, both the owner’s conventions.</li>
+</ul>
 
 
 </section>

@@ -4173,6 +4173,10 @@ window.Quarto = {
  <span class="dropdown-text">Publications</span></a>
   </li>  
         <li>
+    <a class="dropdown-item" href="../../../research/presentations.html">
+ <span class="dropdown-text">Presentations</span></a>
+  </li>  
+        <li>
     <a class="dropdown-item" href="../../../books/index.html">
  <span class="dropdown-text">Books</span></a>
   </li>  
@@ -4223,7 +4227,7 @@ window.Quarto = {
  <span class="dropdown-text">SEALS</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../../../global_invest/index.html">
+    <a class="dropdown-item" href="../../../global_invest/index.qmd">
  <span class="dropdown-text">Global InVEST</span></a>
   </li>  
     </ul>
@@ -4323,6 +4327,7 @@ window.Quarto = {
   <li><a href="#quantity" id="toc-quantity" class="nav-link active" data-scroll-target="#quantity">Quantity</a></li>
   <li><a href="#price" id="toc-price" class="nav-link" data-scroll-target="#price">Price</a></li>
   <li><a href="#valuation" id="toc-valuation" class="nav-link" data-scroll-target="#valuation">Valuation</a></li>
+  <li><a href="#coverage" id="toc-coverage" class="nav-link" data-scroll-target="#coverage">Coverage</a></li>
   <li><a href="#inputs" id="toc-inputs" class="nav-link" data-scroll-target="#inputs">Inputs</a></li>
   </ul>
 </nav>
@@ -4353,7 +4358,12 @@ window.Quarto = {
 <p>⚠ Coverage is the 32 countries with a societal-cost estimate (Christensen et al. 2020), by construction. Those costs arrive in international (PPP) dollars of mostly 2018 and are converted to market 2019 USD by the shared price-level and CPI series, with the owner’s PPP reading kept beside the result. The counterfactual converts all urban nature to built land, following the InVEST urban mental health model.</p>
 <section id="quantity" class="level2">
 <h2 class="anchored" data-anchor-id="quantity">Quantity</h2>
-<p>Per urban pixel on WorldPop’s 1 km grid: observed depression cases (WHO prevalence times population) times the prevented-cases factor <span class="math inline">\(e^{-10 \ln(\text{RR}) \, \text{NDVI}} - 1\)</span>, the InVEST model’s dose-response at the pixel’s annual NDVI, summed per country over the urban settlement mask. The risk ratio comes from the Liu et al. 2023 meta-analytic odds ratio (<code>health_depression_odds_ratio</code>) converted at the country’s own prevalence (Zhang and Yu 1998).</p>
+<p>Per urban pixel on WorldPop’s 1 km grid: observed depression cases (WHO prevalence times population) times the prevented-cases factor <span class="math inline">\(e^{-10 \ln(\text{RR}) \, \text{NDVI}} - 1\)</span>, the InVEST model’s dose-response at the pixel’s annual NDVI, summed per country over the urban settlement mask. The risk ratio comes from the Liu et al. 2023 meta-analytic odds ratio (<code>health_depression_odds_ratio</code>, 0.931) converted by Zhang and Yu 1998 at the authors’ reference-group risk p0 = 0.115 (<code>health_depression_prevalence_nonexposed</code>), one value for every country: RR = 0.931 / (1 − 0.115 + 0.115 × 0.931) = 0.938447 per 0.1 NDVI. p0 is the health-record depression share in the lowest residential-NDVI quartile of Hystad et al. 2019, as the write-up’s equation 5 and the authors’ run file both set it. The country’s prevalence enters only the case count.</p>
+<p>⚠ Two points of the authors’ method are not yet settled, and this note follows neither choice silently:</p>
+<ul>
+<li><strong>Baseline prevalence for the case count.</strong> The write-up specifies each country’s GBD 2023-release prevalence of depressive disorders for estimate year 2019 (all ages, both sexes, crude). The authors’ script uses 5% in every country. That GBD table is not staged here, so the WHO 2015 country prevalence stays in place until the authors share the exact table.</li>
+<li><strong>The dose-response sign.</strong> The authors’ code computes PF = 1 − RR^(10 ΔNE), with ΔNE the 2019 NDVI minus the no-vegetation NDVI. The write-up’s prose defines ΔNE the same way, but its equation 4 defines it as scenario minus baseline. Its equation 2, PF = 1/RR − 1, then gives a different number under each definition. This note keeps <span class="math inline">\(e^{-10 \ln(\text{RR}) \, \text{NDVI}} - 1\)</span> until the authors confirm the intended equation.</li>
+</ul>
 </section>
 <section id="price" class="level2">
 <h2 class="anchored" data-anchor-id="price">Price</h2>
@@ -4362,9 +4372,13 @@ window.Quarto = {
 <section id="valuation" class="level2">
 <h2 class="anchored" data-anchor-id="valuation">Valuation</h2>
 <p><span class="math display">\[
-\text{GEP}_i = c_i \; x_i \sum_{j \in \text{urban}} n_j \left(e^{-10 \ln(\text{RR}_i)\,\text{NDVI}_j} - 1\right)
+\text{GEP}_i = c_i \; x_i \sum_{j \in \text{urban}} n_j \left(e^{-10 \ln(\text{RR})\,\text{NDVI}_j} - 1\right)
 \]</span></p>
-<p>with <span class="math inline">\(c_i\)</span> the cost per case, <span class="math inline">\(x_i\)</span> the prevalence and <span class="math inline">\(n_j\)</span> the pixel population. The author’s high-resolution results file is carried beside the result as the comparison point; its spatial scope is an open question, so the run log reports the gap rather than anchoring.</p>
+<p>with <span class="math inline">\(c_i\)</span> the cost per case, <span class="math inline">\(x_i\)</span> the prevalence, <span class="math inline">\(n_j\)</span> the pixel population and RR the one risk ratio at p0. The urban sums carry RR inside the exponential, so a sum built at another conversion cannot be rescaled; the run refuses a saved sum whose signature does not match. The author’s high-resolution results file is carried beside the result as the comparison point; its spatial scope is an open question, so the run log reports the gap rather than anchoring.</p>
+</section>
+<section id="coverage" class="level2">
+<h2 class="anchored" data-anchor-id="coverage">Coverage</h2>
+<p>The published table is one row for each of the account’s 250 countries, base year 2019, in constant 2019 USD. Of the 250, 32 carry a value, 0 are computed zeros, and 218 rows are missing, kept as missing rather than zero because an input carries no data for those countries. A zero means the computation returned zero. A missing row means the data to compute one is absent.</p>
 </section>
 <section id="inputs" class="level2">
 <h2 class="anchored" data-anchor-id="inputs">Inputs</h2>

@@ -145,6 +145,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="dropdown-text">Publications</span></a>
   </li>  
         <li>
+    <a class="dropdown-item" href="../research/presentations.html">
+ <span class="dropdown-text">Presentations</span></a>
+  </li>  
+        <li>
     <a class="dropdown-item" href="../books/index.html">
  <span class="dropdown-text">Books</span></a>
   </li>  
@@ -195,7 +199,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="dropdown-text">SEALS</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../global_invest/index.html">
+    <a class="dropdown-item" href="../global_invest/index.qmd">
  <span class="dropdown-text">Global InVEST</span></a>
   </li>  
     </ul>
@@ -537,6 +541,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#tile-and-subpog-naming" id="toc-tile-and-subpog-naming" class="nav-link" data-scroll-target="#tile-and-subpog-naming">Tile and subpog naming</a></li>
   <li><a href="#products-with-no-rung" id="toc-products-with-no-rung" class="nav-link" data-scroll-target="#products-with-no-rung">Products with no rung</a></li>
   <li><a href="#global-pog-or-tile-set-support-both" id="toc-global-pog-or-tile-set-support-both" class="nav-link" data-scroll-target="#global-pog-or-tile-set-support-both">Global POG or tile set? Support both</a></li>
+  <li><a href="#tile-sets-in-base-data-subpogs-the-partial-vrt-and-promotion" id="toc-tile-sets-in-base-data-subpogs-the-partial-vrt-and-promotion" class="nav-link" data-scroll-target="#tile-sets-in-base-data-subpogs-the-partial-vrt-and-promotion">Tile sets in base data: <code>subpogs/</code>, the partial VRT, and promotion</a></li>
   </ul></li>
   <li><a href="#handy-extras" id="toc-handy-extras" class="nav-link" data-scroll-target="#handy-extras">Handy extras</a></li>
   </ul></li>
@@ -620,6 +625,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tbody>
 </table>
 <p>The per-type value is <code>-9999</code> for signed integers and floats and the type maximum for unsigned integers (255 for Byte).</p>
+<p><strong>Floating-point types: Float32 by default, Float64 when the source is.</strong> A POG’s continuous values are Float32 or Float64, and <code>make_path_pog</code> keeps whichever the input has, base and overviews alike (<code>output_data_type</code> changes it deliberately; a Float16 input is promoted to Float32, the one type that is never kept). Which to use:</p>
+<ul>
+<li><strong>Float32 is the default</strong>, and right in most cases. It holds seven significant digits, a relative error of at most 6 parts in 100 million per cell, far inside the uncertainty of any mapped quantity. It costs nothing in totals either, provided they are added up in double precision (below).</li>
+<li><strong>Float64 is for a source that delivers Float64 values.</strong> Those are kept as they are, never cast down on the way in: the store does not decide for a provider how many of its digits matter. Float64 is also the type of the reference rasters every other raster is multiplied by (<code>ha_per_cell</code>), where an error would be inherited by everything.</li>
+<li><strong>A Float32 source is never widened to Float64.</strong> The extra bits would be zeros: the file grows (15 percent for a crop area raster, after compression) and says nothing more. A raster derived from Float32 sources is Float32 as well, even where its arithmetic was done in double precision.</li>
+</ul>
+<p>The cost of Float64 is size: values that use all their bits do not compress in their low half, and the same crop area raster stored as proportions computed in double precision is 2.1 times its Float32 size (14.8 MB against 7.05, base level, DEFLATE with the floating-point predictor). The gain is small: the raster’s global total, 191,679,425.586 ha, comes back from Float32 proportions times cell area within 0.0085 ha, and from Float64 exactly.</p>
+<p><strong>Add up in double precision, whatever the storage.</strong> How a total is accumulated matters far more than how the cells are stored. The same Float32 raster gives the exact total when summed in double precision (<code>array.sum(dtype=np.float64)</code>), is 1.6 ha off with numpy’s default single-precision sum, and is 328,114 ha off (0.17 percent) when added one cell at a time in single precision. hazelbean’s overview sums and stored statistics are computed in double precision for this reason; code that sums a POG itself must do the same.</p>
 <p>An input that declares no class (no <code>POG_VARIABLE_CLASS</code> in its metadata, no <code>variable_class</code> argument) is taken as <code>categorical</code> if its data type is an integer and <code>covariate</code> otherwise, with a log line saying so. Those are the two classes that promise nothing, so a guess never manufactures an exactness claim, but declare the class: averaging hectares or summing proportions silently corrupts every coarser rung.</p>
 <p>If the input is not already on the canonical grid, <code>make_path_pog</code> places it there. The steps, in order: snap the cell size to the nearest rung (or take <code>output_arcseconds</code>); if the input is point-registered with samples on canonical grid lines (SRTM, NASADEM, the Copernicus DEM), apply the <strong>registration shift</strong> instead of resampling (below); otherwise resample once onto the rung’s grid (a copy when already aligned; <code>sum</code> for extensive; nearest for categorical and integer data; bilinear for floats; the class aggregation when the target is coarser); apply any <code>ndv_above</code> / <code>ndv_below</code> censoring and <code>value_reclassification_dict</code>; apply the nodata rule of the class; then compute exact statistics, build the overviews by the class rule, and write through GDAL’s COG driver. If the input already validates as a POG, it does nothing.</p>
 <p><strong>Nodata and observed area.</strong> Every POG declares the per-type nodata value, so tools that expect a declaration (and code that copies one from a match raster) find it. In extensive, intensive and categorical POGs <strong>no cell holds it</strong>, so sums, means and zonal statistics never have to tell a missing observation from a true zero; a raster whose real values include the per-type value needs a wider type, and <code>make_path_pog</code> refuses it. When the input’s nodata means <em>not observed</em> rather than <em>empty</em>, pass <code>observed_area_path='derive'</code>: <code>make_path_pog</code> writes <code>&lt;output stem&gt;_observed_area.tif</code> beside the output, an extensive POG of the hectares observed in each cell, derived from the nodata mask, and records it in <code>POG_OBSERVED_AREA</code>. An intensive raster is then weighted by the observed area rather than by <code>ha_per_cell</code> (<code>POG_DENOMINATOR</code> names it). The coverage of a zone is then itself a zonal statistic, the zone’s sum of observed area over its area. Pass a path instead of <code>'derive'</code> to attach an observed-area POG you already have.</p>
@@ -869,6 +882,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tbody>
 </table>
 <p>Main rungs from 1/9 s to one degree sit where WGS84 product families live: the USGS 3DEP 1/9” and 1/3” DEMs, SRTM, NASADEM, Copernicus GLO-30 and FABDEM at 1 s, 3DEP 2” (Alaska) at 2 s, ESA CCI at 10 s, WorldClim and GPW at 30 s, WorldClim 2.5’ at 150 s, MapSPAM and EarthStat at 300 s, LUH2 and GTAP-AEZ at 900 s, and the half- and one-degree climate grids. Above one degree they nest toward the <strong>180-degree top rung, a 2 × 1 grid</strong>: the two faces of the equirectangular map. 5° is HadCRUT and NOAA GlobalTemp, 10° is the zoning and tile edge, and 30°, 90° and 180° are structural. The top rung is the aspect ratio of the map itself, so the ladder is <strong>body-independent</strong>: the one body-specific parameter is the area stack that weights aggregation. The side rungs carry the families between: <strong>3-10 s</strong> (1/12000°: ESA WorldCover and the Lang et al.&nbsp;canopy height), <strong>9-10 s</strong> (1/4000°: Hansen Global Forest Change, JRC Global Surface Water, GLAD), <strong>3 s</strong> (the 90 m family: SRTM 3s, GLO-90, TanDEM-X 90, MERIT DEM and Hydro, HydroSHEDS, WorldPop, GHSL), <strong>15 s</strong> (HydroSHEDS 15s, GEBCO), <strong>180 s</strong> (CHIRPS and MODIS CMG at 0.05°), <strong>360 s</strong> (ERA5-Land at 0.1°), <strong>600 s</strong> (WorldClim 10’), and <strong>9 s</strong> and <strong>90 s</strong>, which own no product but give the 9-10 s family factor-10 steps to its join (overviews at about 280 m and 2.8 km rather than none between 28 m and 28 km). Every aligned grid has a rational cell size, so the p-q notation names every rung there could be.</p></li>
+<li><p><strong>A supported data type.</strong> Integers of any width (an extensive integer raster is promoted to Int64), Float32 and Float64; not Float16. Float32 is the default for continuous values and Float64 is kept where the source provides it (see “Floating-point types” above); the overviews have the type of the base.</p></li>
 <li><p><strong>The declared variable class and its metadata.</strong> <code>POG_VARIABLE_CLASS</code> is <code>extensive</code>, <code>intensive</code>, <code>categorical</code> or <code>covariate</code>; an intensive raster also declares <code>POG_INTENSIVE_WEIGHTING</code> (<code>area</code>, the default, or <code>none</code>) and, for <code>area</code>, <code>POG_DENOMINATOR</code> (the token <code>ha_per_cell</code>, or the observed-area POG). <code>POG_OBSERVED_AREA</code> names the companion where coverage is incomplete, and <code>POG_REGISTRATION_SHIFT</code> records a shift. Companion paths are stored relative to the POG’s folder.</p></li>
 <li><p><strong>The nodata convention of its class.</strong> Every POG declares the per-type nodata value (<code>-9999</code> for signed integers and floats, the type maximum for unsigned integers, e.g.&nbsp;255 for Byte). In extensive, intensive and categorical rasters no cell holds it; in a covariate it marks missing cells. <code>make_path_pog</code> converts the values, not just the declaration, and the validator checks both (the cell check reads the raster only when the value falls inside the stored exact statistics’ range).</p></li>
 <li><p><strong>Compressed</strong> with DEFLATE. This is a choice we made and in most tests deflate performs better than the more common LZW. We have also tried out ZSTD which is way better than DEFLATE but is not universally supported (yet), so a file compressed with it (or with LZW) is not a POG.</p></li>
@@ -1061,21 +1075,21 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>Five things that are easy to conflate, defined so they stay apart:</p>
 <ul>
 <li><strong>POG</strong> — the global raster meeting the full spec above.</li>
-<li><strong>Subpog</strong> — a raster meeting the spec in every respect <strong>except extent</strong>. Its extent is a whole number of cells from the pyramid origin <code>(-180, 90)</code> at its rung (snap a box with <code>hb.snap_bb_to_pyramid(bb, arcseconds)</code>), and its overview levels are the global chain <strong>truncated to the levels whose cell size divides its extent</strong> (<code>hb.get_pyramid_overview_levels_for_bb</code>) — so every overview still lands on a rung, and the coarsest is bounded by the extent. A 1-degree tile of 1-second data therefore stops at level 3600; a 10-degree tile of 10-second data carries the chain through level 3600 (10°) and nothing coarser. Make one with <code>hb.make_path_pog(path, expand_to_global_extent=False)</code> (the parallel converter forwards the same flag); check with <code>hb.is_path_subpog</code>; a POG is a degenerate subpog. A seals AOI clip is a subpog and not a tile. The input’s footprint is snapped <strong>outward</strong>, so an input that straddles cell edges grows by up to a cell per side rather than losing data; such an extent may support no overview level at all, which is legal (the top rung has none either).</li>
+<li><strong>Subpog</strong> — a raster meeting the spec in every respect <strong>except extent</strong>. Its extent is a whole number of cells from the pyramid origin <code>(-180, 90)</code> at its rung (snap a box with <code>hb.snap_bb_to_pyramid(bb, arcseconds)</code>), and its overview levels are the global chain <strong>truncated to the levels whose cell size divides its extent</strong> (<code>hb.get_pyramid_overview_levels_for_bb</code>) — so every overview still lands on a rung, and the coarsest is bounded by the extent. A 1-degree tile of 1-second data therefore stops at level 3600; a 10-degree tile of 10-second data carries the chain through level 3600 (10°) and nothing coarser. Make one with <code>hb.make_path_pog(path, expand_to_global_extent=False)</code> (the parallel converter forwards the same flag); check with <code>hb.is_path_subpog</code>; a POG is a degenerate subpog. A seals AOI clip is a subpog and not a tile. The input’s footprint is snapped <strong>outward</strong>, so an input that straddles cell edges grows by up to a cell per side rather than losing data; such an extent may support no overview level at all, which is legal (the top rung has none either). To make a subpog over an <strong>exact</strong> box instead, a tile’s above all, pass <code>output_bb=[xmin, ymin, xmax, ymax]</code> (pyramid-aligned): the input is resampled straight onto that box, whatever its own footprint.</li>
 <li><strong>Tile</strong> — a subpog whose extent is exactly one cell of the published tile grid for its rung. Every tile is a subpog; most subpogs are not tiles.</li>
-<li><strong>Tile set</strong> — the tiles of one dataset at one rung and tiling, in one folder, plus the VRT that indexes them. A tile set may be <strong>sparse</strong>: tiles that would hold nothing need not exist.</li>
+<li><strong>Tile set</strong> — the tiles of one dataset at one rung and tiling, in one folder, plus the VRT that indexes them. A tile set may be <strong>sparse</strong>: tiles that would hold nothing need not exist. It may also be <strong>partial</strong>: still being produced, with some tiles not made yet. The two read the same (an absent tile is zero), so which one a set is is said by its VRT’s name, <code>&lt;stem&gt;_partial.vrt</code> while tiles are still to come (see “Tile sets in base data” below).</li>
 <li><strong>VRT</strong> — not a raster. An XML index (<code>gdalbuildvrt</code>) that presents the tiles of a tile set to GDAL as one global raster: it carries the exact global geotransform, lists which tiles exist and where, and reads anything not listed as <strong>zero</strong> — what an empty cell of a POG holds — or, for a covariate tile set, as the per-type nodata. It holds no pixels, has no overviews of its own (coarse reads go to the tiles’ internal overviews), and cannot be a COG. <code>hb.is_path_pog_tileset(vrt)</code> checks the VRT frame is global, every source is a corner-named tile of one dataset, rung and edge covering the extent its name claims, and every tile is a subpog.</li>
 </ul>
 <section id="tile-and-subpog-naming" class="level3">
 <h3 class="anchored" data-anchor-id="tile-and-subpog-naming">Tile and subpog naming</h3>
-<p>Corner-based, following SRTM, NASADEM, Copernicus DEM and ESA WorldCover: the <strong>south-west</strong> corner in whole degrees, latitude then longitude, each with its cardinal letter, followed by the <strong>height and width</strong> of the extent in whole degrees. The extent is in the name, so a file is interpretable without the tile matrix set, a subpog spanning several tiles is named the same way, and the same dataset may exist at more than one tiling:</p>
-<pre><code>lulc_esa_2020_10sec.tif                       the global POG
-lulc_esa_2020_10sec_10deg/                    its tile set (folder)
+<p>Corner-based, following SRTM, NASADEM, Copernicus DEM and ESA WorldCover: the <strong>south-west</strong> corner in whole degrees, latitude then longitude, each with its cardinal letter, followed by the <strong>height and width</strong> of the extent in whole degrees. The extent is in the name, so a file is interpretable without the tile matrix set, a subpog spanning several tiles is named the same way, and the same dataset may exist at more than one tiling. The global POG itself carries <strong>no rung suffix</strong> (its rung is in its metadata and its coarser rungs are its overviews; see “Pyramid resolutions are expressed in arcseconds” on the conventions page); tiles and subpogs carry the rung token, because their names encode a cell of a tile grid and a dataset may be tiled at several rungs:</p>
+<pre><code>lulc_esa_2020.tif                             the global POG
+lulc_esa_2020_10sec_10deg/                    its tile set at 10 s (folder)
 lulc_esa_2020_10sec_40N_130W_10_10.tif        one tile: south-west corner 40N 130W, 10 by 10 degrees
 lulc_esa_2020_10sec_10deg.vrt                 the index, beside the folder
 lulc_esa_2020_10sec_20N_30E_30_60.tif         a subpog spanning 20N to 50N and 30E to 90E</code></pre>
 <p>Helpers: <code>hb.get_tile_filename</code>, <code>hb.get_tile_filename_from_bb</code> (names a whole-degree subpog), <code>hb.parse_tile_filename</code> (returns stem, rung, corner, height, width), <code>hb.get_tile_corner_string</code>, <code>hb.parse_tile_corner_string</code>, <code>hb.get_tile_bb_from_corner_string</code>, <code>hb.list_tile_corner_strings</code>. The VRT uses relative source paths, so the folder and its VRT move together. (Names of the form <code>…_10deg_N40W130.tif</code>, used before 2026-09-24, no longer parse.)</p>
-<p>Tile edges are chosen so a tile is a few thousand pixels per side, and every default edge is itself a main rung (1°, 5° or 10°), so tile sets at different rungs nest exactly. They are the scheme’s <code>hb.pyramid_tile_degrees</code>:</p>
+<p>Tile edges are chosen so a tile is a few thousand pixels per side, and every default edge is itself a main rung (1°, 5° or 10°), so tile sets at different rungs nest exactly. They are the scheme’s <code>hb.pyramid_tile_degrees</code>. A dataset may be tiled at a <strong>coarser edge from the same three</strong> than its rung’s default, where the default would make too many files or the source is itself tiled coarser: the edge is in the tile set’s folder name and in every tile’s name, the tiles still nest in the coarser edges and are filled by the default ones, and every function that takes a tile set reads the edge from the names. The one such edge in use is <strong>5° at 1 second</strong> (GLC_FCS30D, whose source tiles are 5°, and the TNC human modification layers):</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -1117,42 +1131,48 @@ lulc_esa_2020_10sec_20N_30E_30_60.tif         a subpog spanning 20N to 50N and 3
 <td style="text-align: right;">64,800</td>
 </tr>
 <tr class="even">
+<td style="text-align: right;">1 sec, coarser edge</td>
+<td style="text-align: right;">5°</td>
+<td style="text-align: right;">18,000 × 18,000</td>
+<td style="text-align: right;">2,592</td>
+</tr>
+<tr class="odd">
 <td style="text-align: right;">2 sec</td>
 <td style="text-align: right;">1°</td>
 <td style="text-align: right;">1,800 × 1,800</td>
 <td style="text-align: right;">64,800</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: right;">3 sec</td>
 <td style="text-align: right;">5° (MERIT’s tiling)</td>
 <td style="text-align: right;">6,000 × 6,000</td>
 <td style="text-align: right;">2,592</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: right;">9 sec</td>
 <td style="text-align: right;">10°</td>
 <td style="text-align: right;">4,000 × 4,000</td>
 <td style="text-align: right;">648</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: right;">10 sec</td>
 <td style="text-align: right;">10°</td>
 <td style="text-align: right;">3,600 × 3,600</td>
 <td style="text-align: right;">648</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: right;">15 sec</td>
 <td style="text-align: right;">10°</td>
 <td style="text-align: right;">2,400 × 2,400</td>
 <td style="text-align: right;">648</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: right;">30 sec</td>
 <td style="text-align: right;">10°</td>
 <td style="text-align: right;">1,200 × 1,200</td>
 <td style="text-align: right;">648</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: right;">90 sec and coarser</td>
 <td style="text-align: right;">not tiled</td>
 <td style="text-align: right;">the global POG is one tile</td>
@@ -1224,7 +1244,25 @@ lulc_esa_2020_10sec_20N_30E_30_60.tif         a subpog spanning 20N to 50N and 3
 <section id="global-pog-or-tile-set-support-both" class="level3">
 <h3 class="anchored" data-anchor-id="global-pog-or-tile-set-support-both">Global POG or tile set? Support both</h3>
 <p>They solve different problems. <strong>HTTP range requests fetch only the bytes touching a window from inside one COG</strong> — exactly what COG was designed for — and work on a global POG directly, with no tiles and no VRT. So the <strong>global POG is the default form</strong> and range requests are the default subset mechanism (planned for <code>get_path</code>; not yet built). <strong>Tile sets earn their place where a single file is operationally impractical</strong>: 1 second and every rung finer (a global Byte raster at 1 s is over 800 GB uncompressed), datasets regenerated or checksummed piecewise, and the Drive mirror, which syncs whole files. There the VRT is the manifest telling <code>get_path</code> which tile files a requested box touches. Both paths converge on a future bounding-box argument to <code>get_path</code>; they differ only in what is fetched — byte ranges of one file, or whole tiles named in a manifest. A dataset’s entry in base_data should say which form it uses.</p>
-<p>Round trips: <code>hb.tile_pog_to_tileset(pog_path, tile_degrees=None)</code> cuts a POG into a tile set (omitting tiles that hold nothing) and returns the VRT; <code>hb.write_subpog_from_pog_window(pog_path, bb, output_path)</code> cuts one aligned window, carrying the variable class and its metadata; any raster becomes a subpog with <code>make_path_pog(..., expand_to_global_extent=False)</code>; a tile set becomes a global POG again by running <code>make_path_pog</code> on its VRT, which reads the class from the tiles and is byte-identical to the original (<code>test_pog_spec.py</code> checks it).</p>
+<p>Round trips: <code>hb.tile_pog_to_tileset(pog_path, tile_degrees=None)</code> cuts a POG into a tile set (omitting tiles that hold nothing) and returns the VRT; <code>hb.write_subpog_from_pog_window(pog_path, bb, output_path)</code> cuts one aligned window, carrying the variable class and its metadata; any raster becomes a subpog with <code>make_path_pog(..., expand_to_global_extent=False)</code>; a tile set becomes a global POG again by running <code>make_path_pog</code> on its VRT, which reads the class from the tiles and is byte-identical to the original (<code>test_pog_spec.py</code> checks it), or, far faster, with <code>hb.write_pog_from_pog_tileset</code> (below).</p>
+</section>
+<section id="tile-sets-in-base-data-subpogs-the-partial-vrt-and-promotion" class="level3">
+<h3 class="anchored" data-anchor-id="tile-sets-in-base-data-subpogs-the-partial-vrt-and-promotion">Tile sets in base data: <code>subpogs/</code>, the partial VRT, and promotion</h3>
+<p>A dataset too large to make in one piece is produced tile by tile, and is base data from its first tile on. (Since 2026-11-17; before that, tiles were a processing step of the GLC_FCS30D build, deleted once the POG was written.)</p>
+<pre><code>base_data/human_modification/tnc/
+    human_modification_agriculture_2022_partial.vrt        the tiles so far, as the global raster (in the manifest, kind tileset)
+    human_modification_built_up_2022.tif                   a finished layer: the POG, in its partial VRT's place
+    subpogs/                                               every tile set's tiles; never listed or published file by file
+        human_modification_agriculture_2022_1sec_5deg/
+            human_modification_agriculture_2022_1sec_40N_95W_5_5.tif</code></pre>
+<ul>
+<li><strong>What is global sits in the dataset folder; what is a piece sits in <code>subpogs/</code>.</strong> A dataset folder holds, per product, one thing to load: the POG, or a tile set’s VRT. The tiles are in <code>subpogs/&lt;stem&gt;_&lt;rung&gt;sec_&lt;edge&gt;deg/</code>, before and after the product is finished.</li>
+<li><strong>A stored subpog is a tile, and a tile is a window of the global POG.</strong> Each tile is made by resampling the source <strong>straight onto the tile’s own box</strong> (<code>hb.make_path_pog(..., output_bb=tile_bb)</code>, or <code>hb.make_paths_pog_tiles(input_paths, tile_paths)</code> for many, in a process pool), from a piece of the source that carries a margin of a source cell or more around the box. A cell’s value then depends only on the source and the lattice, never on how the source was cut, so tiles join without a seam, a tile’s overviews are windows of the global overviews, and any set of tiles combines by copying. Resampling a source piece onto its own footprint and mosaicking afterwards does not have this property: the pieces’ snapped footprints overlap or leave gaps, which is the boundary artefact the GLC_FCS30D build first met. A subpog that is not a tile (a seals AOI clip) is a working file, kept in a project and not in base data.</li>
+<li><strong>The partial VRT is the global raster from the first tile to the last.</strong> <code>hb.build_pog_tileset_vrt(tile_dir, '&lt;stem&gt;_partial.vrt')</code>, rebuilt whenever tiles are added (milliseconds), has the global geotransform and relative paths into <code>subpogs/</code>. A tile not yet produced reads as <strong>zero</strong>, exactly as an empty one does; the coverage of a partial set is the tiles that exist, read from their names (<code>hb.parse_tile_filename</code>) or from the VRT’s source list. So that this is exact, an ingestion script writes every tile of the extent it has covered, an all-zero one too. <code>hb.is_path_pog_tileset</code> accepts a partial set.</li>
+<li><strong>Combining is fast.</strong> Any subset is a VRT over its tiles. The global POG is <code>hb.write_pog_from_pog_tileset(vrt_path, output_path, extent_bb=)</code>: the base is read once, the overview levels the tiles hold are copied from them, and only the coarser levels are aggregated, each from the one below it (the mode for a categorical raster, the sum for an extensive one, the mean weighted by <code>ha_per_cell</code> for an intensive one). It refuses an incomplete set: every tile that <code>extent_bb</code> (the dataset’s extent; the globe by default) overlaps must exist, and tiles outside it are zero.</li>
+<li><strong>Promotion.</strong> When the last tile is in, the product is finished in the partial VRT’s place and the partial VRT is removed: as the POG <code>&lt;stem&gt;.tif</code>, or, where the tiles are too large to hold a second time as one file, as the complete tile set <code>&lt;stem&gt;.vrt</code> over the same tiles. The name changes on purpose: code that asks for <code>&lt;stem&gt;.tif</code> fails until the product is whole, and code that reads a partial product has to say <code>_partial</code>. The tiles stay in <code>subpogs/</code>.</li>
+<li><strong>In the manifest and the store.</strong> <code>hb.add_directory_to_base_data</code> lists a tile set by its VRT (kind <code>tileset</code>), skips <code>subpogs/</code>, and drops a partial set’s row once it has been promoted. Publishing uploads the VRT and its tiles at the same relative paths, each tile once, so a growing set uploads only its new tiles; a partial set is published too, marked <code>partial</code> with its tile count in its catalogue entry and on its page.</li>
+</ul>
 </section>
 </section>
 <section id="handy-extras" class="level2">

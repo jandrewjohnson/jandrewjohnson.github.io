@@ -4173,6 +4173,10 @@ window.Quarto = {
  <span class="dropdown-text">Publications</span></a>
   </li>  
         <li>
+    <a class="dropdown-item" href="../../../research/presentations.html">
+ <span class="dropdown-text">Presentations</span></a>
+  </li>  
+        <li>
     <a class="dropdown-item" href="../../../books/index.html">
  <span class="dropdown-text">Books</span></a>
   </li>  
@@ -4223,7 +4227,7 @@ window.Quarto = {
  <span class="dropdown-text">SEALS</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../../../global_invest/index.html">
+    <a class="dropdown-item" href="../../../global_invest/index.qmd">
  <span class="dropdown-text">Global InVEST</span></a>
   </li>  
     </ul>
@@ -4320,10 +4324,13 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#quantity" id="toc-quantity" class="nav-link active" data-scroll-target="#quantity">Quantity</a></li>
+  <li><a href="#source" id="toc-source" class="nav-link active" data-scroll-target="#source">Source</a></li>
+  <li><a href="#quantity" id="toc-quantity" class="nav-link" data-scroll-target="#quantity">Quantity</a></li>
   <li><a href="#price" id="toc-price" class="nav-link" data-scroll-target="#price">Price</a></li>
   <li><a href="#attribution" id="toc-attribution" class="nav-link" data-scroll-target="#attribution">Attribution</a></li>
   <li><a href="#valuation" id="toc-valuation" class="nav-link" data-scroll-target="#valuation">Valuation</a></li>
+  <li><a href="#coverage" id="toc-coverage" class="nav-link" data-scroll-target="#coverage">Coverage</a></li>
+  <li><a href="#reproduction" id="toc-reproduction" class="nav-link" data-scroll-target="#reproduction">Reproduction</a></li>
   <li><a href="#inputs" id="toc-inputs" class="nav-link" data-scroll-target="#inputs">Inputs</a></li>
   <li><a href="#outputs" id="toc-outputs" class="nav-link" data-scroll-target="#outputs">Outputs</a></li>
   <li><a href="#method-constants" id="toc-method-constants" class="nav-link" data-scroll-target="#method-constants">Method constants</a></li>
@@ -4354,14 +4361,18 @@ window.Quarto = {
 </header>
 
 
-<p>Extractive materials provision covers mineral extraction. The account values it from two World Bank series, the share of a country’s GDP that mineral rents represent and the GDP itself, with an attribution factor applied to the resulting rent. The base year is 2019.</p>
+<p>Extractive materials provision covers mineral extraction. The account values it from two World Bank series, the share of a country’s GDP that mineral rents represent and the GDP itself, with an attribution factor applied to the resulting rent. The base year is 2019, and values are 2019 US dollars at market exchange rates, the account’s convention.</p>
+<section id="source" class="level2">
+<h2 class="anchored" data-anchor-id="source">Source</h2>
+<p>The write-up is <code>Extractive_Mineral_Provision.docx</code> in the shared folder of current write-ups, and the authors’ code is the <code>develop_yanxu</code> branch at <code>eff0d0b</code>. Both value mineral rents as a share of GDP (the World Bank’s CWoN 2024 rents for ten minerals) times GDP times a factor λ.</p>
+</section>
 <section id="quantity" class="level2">
 <h2 class="anchored" data-anchor-id="quantity">Quantity</h2>
-<p>GDP in current USD, the World Bank series <code>NY.GDP.MKTP.CD</code>, read from the path recorded in <code>es_config.csv</code> as <code>gep_quantity_input_path</code>.</p>
+<p>GDP in current USD, the World Bank series <code>NY.GDP.MKTP.CD</code>, read from the path recorded in <code>es_config.csv</code> as <code>gep_quantity_input_path</code>. At the base year, current USD is 2019 USD. The staged file is <code>API_NY.GDP.MKTP.CD_DS2_en_csv_v2_130122.csv</code>, dated 3 November 2025.</p>
 </section>
 <section id="price" class="level2">
 <h2 class="anchored" data-anchor-id="price">Price</h2>
-<p>Mineral rents as a percentage of GDP, the World Bank series <code>NY.GDP.MINR.RT.ZS</code>, read from the path recorded in <code>es_config.csv</code> as <code>gep_attribution_input_path</code>.</p>
+<p>Mineral rents as a percentage of GDP, the World Bank series <code>NY.GDP.MINR.RT.ZS</code>, read from the path recorded in <code>es_config.csv</code> as <code>gep_attribution_input_path</code>. The staged file is <code>API_NY.GDP.MINR.RT.ZS_DS2_en_csv_v2_6559.csv</code>, dated 3 November 2025.</p>
 </section>
 <section id="attribution" class="level2">
 <h2 class="anchored" data-anchor-id="attribution">Attribution</h2>
@@ -4373,12 +4384,25 @@ window.Quarto = {
 <p><span class="math display">\[
 \text{GEP} = \frac{\text{mineral rent (\% of GDP)}}{100} \times \text{GDP (current USD)} \times 0.49
 \]</span></p>
-<p>The task reads each wide World Bank CSV and passes the frame to <code>world_bank_wide_to_long</code>, which melts the year columns into long form keyed on <code>Country Code</code> and drops the descriptive columns by not naming them. The two long tables are merged on <code>Country Code</code> and <code>year</code> and deduplicated on that pair. <code>collapse_countries_to_r250</code> reduces the r264 correspondence to one canonical row per country before the join, so a country that r264 splits is not repeated. The base-year table is the rows where <code>year</code> equals <code>p.gep_base_year</code>. <code>group_countries</code> aggregates the value column by year for the time series.</p>
+<p>The task reads each wide World Bank CSV and passes the frame to <code>world_bank_wide_to_long</code>, which melts the year columns into long form keyed on <code>Country Code</code> and drops the descriptive columns by not naming them. The two long tables are merged on <code>Country Code</code> and <code>year</code> and deduplicated on that pair. <code>collapse_countries_to_r250</code> reduces the r264 correspondence to one canonical row per country before the join, so a country that r264 splits is not repeated. The base-year table is the rows where <code>year</code> equals <code>p.gep_base_year</code>. <code>utilities.sum_countries_to_year</code> sums the value column by year for the time series.</p>
 <p>Country references are published at 30 arcsecond simplification for this service, rather than the 300 arcsecond default the other modules use.</p>
+</section>
+<section id="coverage" class="level2">
+<h2 class="anchored" data-anchor-id="coverage">Coverage</h2>
+<p>The published table is one row for each of the account’s 250 countries, base year 2019, in 2019 USD. Of the 250, 88 carry a value, totalling $99,544,328,382.62, 119 are computed zeros, and 43 rows are missing, kept as missing rather than zero because an input carries no data for those countries. A zero means the computation returned zero. A missing row means the data to compute one is absent.</p>
+</section>
+<section id="reproduction" class="level2">
+<h2 class="anchored" data-anchor-id="reproduction">Reproduction</h2>
+<p>The library equals the authors’ own committed output of November 2025 (<code>outputs/extractive_materials_provision_gep.csv</code>) country for country, all 207 values and the same total. That file labels Kosovo’s row “Serbia”.</p>
+<p>The write-up reports $198,741,283,557.50 in 2019 international dollars, which the authors’ current code computes from GDP in local currency divided by the PPP conversion factor. On World Bank values fetched on 29 October 2026, that formula gives the write-up’s total to the cent. The difference from the library’s total splits into two parts, and the 0.49 enters both sides alike:</p>
+<ul>
+<li>GDP vintage, $339,605,495.79. The fetched GDP revises 54 countries. The rent shares are unchanged.</li>
+<li>Currency basis, $98,857,349,679.10. By country the international-dollar figure is a median 2.50 times the US-dollar one, and nine countries without a PPP factor drop out.</li>
+</ul>
 </section>
 <section id="inputs" class="level2">
 <h2 class="anchored" data-anchor-id="inputs">Inputs</h2>
-<p>Both data paths come from <code>es_config.csv</code> rather than <code>es_parameters.csv</code>. The <code>extractive_materials_provision</code> row names <code>gep_quantity_input_path</code> for the GDP series and <code>gep_attribution_input_path</code> for the mineral rent share, along with <code>gep_regions_input_path</code> as <code>cartographic/ee/ee_r264_correspondence.gpkg</code> and <code>gep_regions_id_col</code> as <code>ee_r264_id</code>. The service has no <code>es_parameters.csv</code> rows.</p>
+<p>Both data paths come from <code>es_config.csv</code> rather than <code>es_parameters.csv</code>. The <code>extractive_materials_provision</code> row names <code>gep_quantity_input_path</code> for the GDP series and <code>gep_attribution_input_path</code> for the mineral rent share. Its <code>gep_price_input_path</code> reads <code>computed</code>, and its region columns are <code>n/a</code>, because the countries come from the account’s own correspondence. The service has no <code>es_parameters.csv</code> rows.</p>
 </section>
 <section id="outputs" class="level2">
 <h2 class="anchored" data-anchor-id="outputs">Outputs</h2>
@@ -4401,7 +4425,9 @@ window.Quarto = {
 </section>
 <section id="what-is-open" class="level2">
 <h2 class="anchored" data-anchor-id="what-is-open">What is open</h2>
-<p>The attribution factor’s provenance is undocumented as of 2026-08-16. There is no source for 0.49 in the code, in the drive submission, or in its <code>raw_data</code> notes, and it is an open question for the service owner. The staged reference output embeds the factor, so it should not change without an owner-blessed source.</p>
+<p>The attribution factor has no stated source. The write-up writes GEP = λθ with no value for λ, and neither the authors’ code, the drive submission nor its <code>raw_data</code> notes gives a source for 0.49. The question is with the authors (open question 16). The factor stays as the authors set it until they answer.</p>
+<p>The write-up and the authors’ code compute 2019 international dollars. The account reports 2019 US dollars at market exchange rates, as William’s comment on the write-up states (“We are not using international dollars (PPP), just the normal US$ 2019”). Bringing the write-up and code to that convention is with the authors.</p>
+<p>The staged GDP is the November 2025 download. Whether to refresh it to the current World Bank vintage, worth $339,605,495.79, is an account decision.</p>
 <p><code>gep_by_country_year.csv</code> and <code>gep_by_country_year_mineral.csv</code> are the same table written twice. The valuation produces one row per country and year, so there is nothing for the second table to add until the service gains a per-mineral breakdown.</p>
 
 

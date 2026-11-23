@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI in Research: Chatbots to Agents</title>
+<meta name="author" content="Justin Andrew Johnson">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400..800&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600&amp;display=swap">
+<style>
+/* Base rules the Slides viewer applies before the deck's own stylesheet. */
+* { margin: 0 }
+html, body { height: 100%; background: #0d1419; overflow: hidden }
+body { font: 32px/1.2 sans-serif }
+.deck > section { width: 1920px !important; height: 1080px !important; overflow: hidden !important; box-sizing: border-box !important; position: relative; isolation: isolate }
+section[hidden], noscript { display: none !important }
+h1 { font-size: 96px; font-weight: 600 }
+h2 { font-size: 64px; font-weight: 600 }
+h3 { font-size: 44px; font-weight: 600 }
+p, li, h1, h2, h3, td, th { overflow-wrap: break-word; text-wrap: pretty }
+table { width: 100%; border-collapse: separate; border-spacing: 0; border: solid #0003; border-width: 2px 0 0 2px }
+th, td { padding: .35em .6em; text-align: left; border: solid #0003; border-width: 0 2px 2px 0 }
+section > aside { display: none !important }
+</style>
+<link rel="stylesheet" href="deck.css">
+<style>
+/* Player: one slide at a time, scaled to fit the window. */
+.deck > section { position: absolute !important; left: 50%; top: 50%; transform-origin: 0 0; visibility: hidden }
+.deck > section.current { visibility: visible }
+.hud { position: fixed; right: 16px; bottom: 12px; display: flex; gap: 6px; align-items: center; font: 14px/1 system-ui, sans-serif; color: #e8e4da; opacity: 0; transition: opacity .3s; z-index: 10 }
+body.show-hud .hud, .hud:hover { opacity: .9 }
+.hud button { font: inherit; color: inherit; background: #16212bcc; border: 1px solid #fff3; border-radius: 6px; padding: 6px 10px; cursor: pointer }
+.hud span { background: #16212bcc; border-radius: 6px; padding: 7px 10px }
+.notes { position: fixed; left: 0; right: 0; bottom: 0; max-height: 30vh; overflow: auto; background: #16212bf2; color: #f6f3ec; font: 18px/1.45 system-ui, sans-serif; padding: 16px 24px; z-index: 9; display: none }
+body.show-notes .notes { display: block }
+@media print {
+  @page { size: 1920px 1080px; margin: 0 }
+  html, body { height: auto; overflow: visible; background: none }
+  .deck > section { position: relative !important; left: 0; top: 0; transform: none !important; visibility: visible; break-after: page }
+  .hud, .notes { display: none !important }
+}
+</style>
+</head>
+<body>
+<div class="deck">
+<section id="cover" class="dark cover">
+<div>
+<h1>Surfing the Tsunami</h1>
+<p class="sub">Ethical and effective research methods as we surf the singularity tsunami</p>
+</div>
+<p class="muted">Justin Johnson · Applied Economics</p>
+<aside>(30 seconds.) This is a talk about how the tools changed, not about any one tool. In about four years I went from pasting code into a chat window to handing whole tasks to an agent. I’ll walk through that in four stages, show how our research software stack is set up so the agent can work in it, and finish with the unglamorous part that matters most: version control.</aside>
+</section>
+<section id="arc">
+<h2>Four stages of incorporating AI in Research</h2>
+<div class="cards">
+<div class="card">
+<p class="tag">STAGE 1</p>
+<h3 class="two-line">Chatbot</h3>
+<p class="small">It sees only what you paste into the box.</p>
+<p class="small muted">You carry every answer back by hand.</p>
+</div>
+<div class="card">
+<p class="tag">STAGE 2</p>
+<h3 class="two-line">Autocomplete</h3>
+<p class="small">It sees the file you have open.</p>
+<p class="small muted">You type, and it finishes the line.<br><br>You code by writing comments and letting it write the rest</p>
+</div>
+<div class="card">
+<p class="tag">STAGE 3</p>
+<h3 class="two-line">Agents</h3>
+<p class="small">It sees the whole repository and the terminal.</p>
+<p class="small muted">You set the task and review the changes.</p>
+</div>
+<div class="card" style="min-width:0;width:412px;flex:0 0 auto;min-height:694px;box-sizing:border-box">
+<p class="tag">STAGE 4</p>
+<h3 class="two-line">Harness</h3>
+<p class="small">It sees every repository, plus the web.</p>
+<p class="small muted">You run several tasks and read the results.</p>
+</div>
+</div>
+<p class="small muted" id="abd6ff03" style="position:absolute;width:316px;box-sizing:border-box;top:702px;left:1013px">NEEDs Git to remain robust</p>
+<p class="small muted" id="ff7e7f15" style="position:absolute;top:676px;left:1423px;width:333px;height:262px;box-sizing:border-box">Agents are the engine; the harness is the car.<br><br>Much of the performance of different tools derives from the harness, not the underlying LLM</p>
+<aside>(1 minute.) Here is the whole talk on one slide. Two things change as you move left to right: how much of your project the AI can see, and who does the typing. In stage 1 it sees a pasted snippet and you do everything. By stage 4 it sees all of our repositories and I mostly read what it did. Most people in this room are at stage 1; the point of today is to show what stages 3 and 4 look like and what you need in place to get there safely.</aside>
+</section>
+<section id="app">
+<p class="eyebrow">STAGE 4</p>
+<h2>Now the app, with no editor in front of it</h2>
+<div class="split">
+<div class="left">
+<p class="lede">The same agent, pointed at a folder. Several tasks run side by side, and you read the results.</p>
+<div class="example">
+<p class="label">IN OUR STACK</p>
+<p>One session ingests a dataset, another fixes a hazelbean bug, and a third drafted these slides.</p>
+</div>
+</div>
+<div class="panel">
+<div class="fact"><p class="label">IT SEES</p><p>Every repository, plus the web and your documents</p></div>
+<div class="fact"><p class="label">IT DOES</p><p>Runs tasks in parallel, each on its own branch</p></div>
+<div class="fact"><p class="label">GOOD FOR</p><p>Long jobs, and work that isn’t only code</p></div>
+<div class="fact"><p class="label">LIMIT</p><p>You watch less of the work, so the record has to be good</p></div>
+</div>
+</div>
+<aside>(1.5 minutes.) Stage 4 is where I am now. I mostly don’t open VS Code. The Claude app runs the same agent against the same folders, but I’m not looking at the code as it’s written. I describe a task, it works, and I read a summary and the changes. I can have several going at once. It also isn’t limited to code: the first draft of this deck came out of one of those sessions, reading our actual CLAUDE.md files to build the earlier slides. The nested instruction files carry over unchanged, which is why the earlier investment pays off. But look at the limit. I’m watching less. So how do I know what it did? That is the last part of the talk.</aside>
+</section>
+<section id="674edf46" data-flat style="background:#f6f3ec">
+  <img src="images/devstack_docs.png" alt="image.png" id="c022eb5e" style="position:absolute; top:50%; left:0; width:1083.39px; height:1080px; transform:translateY(-50%)">
+  <p id="5d8bee56" style="position:absolute; top:73px; left:1160.63px; width:675.37px; height:55px; font-family:'Public Sans', Arial, sans-serif; line-height:1.35">NatCap TEEMs' "Devstack"</p>
+  <p id="aa777bde" style="position:absolute; top:73px; left:1160.63px; width:675.37px; height:55px; font-family:'Public Sans', Arial, sans-serif; line-height:1.35">NatCap TEEMs' "Devstack"</p>
+  <p id="0c5357b2" style="position:absolute; top:149.8px; right:128px; width:631.38px; height:98.72px; font-family:'Public Sans', Arial, sans-serif; line-height:1.35">Currently on justinandrewjohnson.com, but switching to natcapteems.umn.edu</p>
+  <img src="images/github_profile.png" alt="image.png" id="1c6abd85" style="position:absolute; right:18.54px; bottom:19.94px; width:806.31px; height:685.36px">
+  <p id="0cc68830" style="position:absolute; top:276px; right:128px; width:631.38px; height:98.72px; font-family:'Public Sans', Arial, sans-serif; line-height:1.35">Really the action ison Github</p>
+</section>
+<section id="gitwhy">
+<p class="eyebrow">VERSION CONTROL</p>
+<h2>Why git matters far more with an agent</h2>
+<div class="grid2">
+<div class="cell">
+<h3>Volume</h3>
+<p>An agent can change dozens of files in minutes. The diff is the only way to see all of it.</p>
+</div>
+<div class="cell">
+<h3>Undo</h3>
+<p>Every commit is a checkpoint. A bad afternoon costs one command to roll back.</p>
+</div>
+<div class="cell">
+<h3>Provenance</h3>
+<p>The history records who wrote what. Our agent’s commits end with a “Co-Authored-By: Claude” line.</p>
+</div>
+<div class="cell">
+<h3>Parallel work</h3>
+<p>Each task gets its own branch, so two agents never write over each other.</p>
+</div>
+</div>
+<aside>(2 minutes.) Many of us have treated git as optional, something software people do. With an agent it stops being optional, for four reasons. Volume: when I wrote the code I knew what changed because I typed it. Now the diff, the line-by-line list of changes, is how I find out. Undo: if the agent goes down a wrong path, I go back to the last commit. Without commits there is nothing to go back to. Provenance: for research this is the big one. Six months from now a referee asks how a number was produced. The history says which change produced it, when, and whether a person or the agent wrote it. Commits the agent makes are labelled as co-authored by Claude. And parallel work: several sessions at once only works because each one is on its own branch.</aside>
+</section>
+<section id="301c2048" data-flat style="background:#f6f3ec">
+  <h2 id="9605d85b" style="position:absolute; top:42.86px; left:22.67px; width:343.69px; height:141.9px; font-family:'EB Garamond', Georgia, serif; font-size:72px; line-height:1.1; color:#16212b">Git Managing our Devstack</h2>
+  <img src="images/git_graph.webp" alt="image.png" id="3a1d5d3f" style="position:absolute; right:0; bottom:0; width:1515.56px; height:1079.83px">
+</section>
+<section id="nested" class="tone">
+<p class="eyebrow">Nested Claude Memory Management</p>
+<h2>Nested CLAUDE.md: instructions at every level</h2>
+<div class="rows">
+<div class="row">
+<p class="scope">Me, on this machine</p>
+<p class="mono path">~/.claude/CLAUDE.md</p>
+<p class="small what">My conda environment and where the agent may write. Never committed.</p>
+</div>
+<div class="row">
+<p class="scope">The workspace</p>
+<p class="mono path">jajohns_devstack/CLAUDE.md</p>
+<p class="small what">An index of every repository and study folder, and what is out of scope.</p>
+</div>
+<div class="row shared">
+<p class="scope">The whole team</p>
+<p class="mono path">earth_economy_devstack/devstack_guidance.md</p>
+<p class="small what">Reuse rule, ownership map, naming conventions. Committed, so everyone’s agent reads the same rules.</p>
+</div>
+<div class="row">
+<p class="scope">One repository</p>
+<p class="mono path">seals/seals/CLAUDE.md</p>
+<p class="small what">How to install and test this package, plus one line that imports the team file.</p>
+</div>
+</div>
+<div class="importline">
+<p class="mono">@../../earth_economy_devstack/devstack_guidance.md</p>
+<p class="small">That one line, in each repository’s CLAUDE.md, pulls in the shared rules.</p>
+</div>
+<aside>(2 minutes. This is the slide to slow down on.) We don’t have one instruction file, we have layers, and the agent reads all the ones that apply. At the top is my personal file: which conda environment I use and which folders the agent is allowed to edit. That is about my laptop, so it is never committed. Next is a workspace index listing every repository. The third row, in orange, is the important one. It is a single file of team-wide rules, version-controlled in the umbrella repository. Every other repository’s CLAUDE.md is short: a few lines about that package, and one import line, shown at the bottom, that pulls in the shared file. So when a student clones SEALS and opens it with an agent, their agent gets the same rules mine does. Change the rule once, and it changes everywhere.</aside>
+</section>
+<section id="e328d47b" data-flat style="background:#f6f3ec">
+  <img src="images/base_data.png" alt="image.png" id="73b95197" style="position:absolute; top:0; right:0; width:1065.03px; height:1080.01px">
+  <h2 id="6103d156" style="position:absolute; top:128px; left:58.75px; width:706.65px; height:755.77px; font-family:'EB Garamond', Georgia, serif; font-size:72px; font-weight:600; line-height:1.1; color:#16212b">Data management also grows exponentially in important<br><br><br>data.teemlabs.org</h2>
+</section>
+</div>
+<div class="notes" aria-live="polite"></div>
+<nav class="hud" aria-label="Slide controls">
+<button type="button" data-go="-1" aria-label="Previous slide">&#8592;</button>
+<span class="count"></span>
+<button type="button" data-go="1" aria-label="Next slide">&#8594;</button>
+<button type="button" data-notes aria-label="Toggle speaker notes">Notes</button>
+<button type="button" data-full aria-label="Full screen">&#x26F6;</button>
+</nav>
+<script>
+(function () {
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.deck > section'));
+  var count = document.querySelector('.hud .count');
+  var notes = document.querySelector('.notes');
+  var i = 0;
+
+  // Same layout fixes the Slides viewer applies: pinned children placed before a
+  // slide's first flowing child sit behind it, and flex-grow children may shrink.
+  slides.forEach(function (s) {
+    var kids = Array.prototype.slice.call(s.children).filter(function (c) { return c.tagName !== 'ASIDE'; });
+    for (var k = 0; k < kids.length; k++) {
+      if (getComputedStyle(kids[k]).position === 'absolute') kids[k].style.zIndex = kids[k].style.zIndex || '-1';
+      else break;
+    }
+    s.querySelectorAll('*').forEach(function (el) {
+      var p = el.parentElement, ps = p && getComputedStyle(p);
+      if (ps && ps.display.indexOf('flex') >= 0 && ps.flexDirection.indexOf('column') === 0 && parseFloat(getComputedStyle(el).flexGrow) > 0) el.style.minHeight = el.style.minHeight || '0';
+    });
+  });
+
+  function fit() {
+    var s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    slides.forEach(function (el) { el.style.transform = 'scale(' + s + ') translate(-50%, -50%)'; });
+  }
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function (el, k) { el.classList.toggle('current', k === i); });
+    count.textContent = (i + 1) + ' / ' + slides.length;
+    var aside = slides[i].querySelector('aside');
+    notes.textContent = aside ? aside.textContent : '';
+    if (location.hash !== '#slide-' + (i + 1)) history.replaceState(null, '', '#slide-' + (i + 1));
+  }
+  function fromHash() {
+    var m = /^#slide-(\d+)$/.exec(location.hash);
+    show(m ? parseInt(m[1], 10) - 1 : 0);
+  }
+  function full() {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var k = e.key;
+    if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === ' ' || k === 'Enter') show(i + 1);
+    else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp' || k === 'Backspace') show(i - 1);
+    else if (k === 'Home') show(0);
+    else if (k === 'End') show(slides.length - 1);
+    else if (k === 'f' || k === 'F') full();
+    else if (k === 'n' || k === 'N') document.body.classList.toggle('show-notes');
+    else return;
+    e.preventDefault();
+  });
+  document.querySelector('.hud').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.hasAttribute('data-go')) show(i + parseInt(b.getAttribute('data-go'), 10));
+    else if (b.hasAttribute('data-notes')) document.body.classList.toggle('show-notes');
+    else if (b.hasAttribute('data-full')) full();
+  });
+  var hudTimer;
+  document.addEventListener('mousemove', function () {
+    document.body.classList.add('show-hud');
+    clearTimeout(hudTimer);
+    hudTimer = setTimeout(function () { document.body.classList.remove('show-hud'); }, 2000);
+  });
+  var x0 = null;
+  document.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    if (x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 40) show(i + (dx < 0 ? 1 : -1));
+  });
+
+  window.addEventListener('resize', fit);
+  window.addEventListener('hashchange', fromHash);
+  fit();
+  fromHash();
+})();
+</script>
+</body>
+</html>

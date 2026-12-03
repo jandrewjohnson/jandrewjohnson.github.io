@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Fishing Boats: A Live Commons</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@500;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #1f2a33; --muted: #6b7782; --line: #dde3e8; --water: #eaf3f8; --accent: #1f6f8b; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #fff; color: var(--ink);
+    font-family: 'Source Sans 3', 'Source Sans Pro', system-ui, sans-serif; overflow: hidden; }
+  #app { display: flex; height: 100%; }
+  #stage { flex: 1; position: relative; display: flex; align-items: center; justify-content: center; min-width: 0; touch-action: none; }
+  canvas#lake { display: block; touch-action: none; cursor: crosshair; }
+  #panel { width: 300px; border-left: 1px solid var(--line); padding: 18px 18px 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+  h1 { font-family: 'Crimson Pro', Georgia, serif; font-weight: 700; font-size: 26px; margin: 0; line-height: 1.1; }
+  h2 { font-family: 'Crimson Pro', Georgia, serif; font-weight: 500; font-size: 18px; margin: 0 0 6px; }
+  .sub { color: var(--muted); font-size: 13px; }
+  .stat { display: flex; align-items: baseline; gap: 8px; }
+  .big { font-family: 'Crimson Pro', Georgia, serif; font-size: 34px; font-weight: 700; }
+  canvas#chart { width: 100%; height: 120px; display: block; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  td { padding: 3px 4px; border-bottom: 1px solid #f0f3f5; }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.me td { font-weight: 600; background: #f4f9fb; }
+  .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+  button { font: inherit; font-weight: 600; border: 1px solid var(--accent); background: var(--accent); color: #fff;
+    padding: 8px 14px; border-radius: 6px; cursor: pointer; }
+  button.ghost { background: #fff; color: var(--accent); }
+  #overlay { position: fixed; inset: 0; background: rgba(255,255,255,0.94); display: flex; align-items: center; justify-content: center; z-index: 10; }
+  #joinbox { width: min(380px, 92vw); border: 1px solid var(--line); border-radius: 10px; padding: 22px; background: #fff; box-shadow: 0 8px 30px rgba(0,0,0,0.08); }
+  #joinbox label { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 4px; }
+  #joinbox input { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; }
+  #joinbox .row { display: flex; gap: 8px; margin-top: 18px; }
+  #banner { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); background: #fff7e0; border: 1px solid #f0d78c;
+    padding: 6px 12px; border-radius: 6px; font-size: 14px; display: none; }
+  .help { font-size: 13px; color: var(--muted); line-height: 1.45; }
+  @media (max-width: 760px) {
+    #app { flex-direction: column; }
+    #panel { width: 100%; height: 34%; border-left: none; border-top: 1px solid var(--line); padding: 10px 12px; gap: 8px; }
+    h1 { font-size: 20px; } .big { font-size: 26px; } canvas#chart { height: 70px; }
+    .help { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <canvas id="lake"></canvas>
+    <div id="banner"></div>
+  </div>
+  <div id="panel">
+    <div>
+      <h1>Fishing Boats</h1>
+      <div class="sub" id="status">Not connected</div>
+    </div>
+    <div>
+      <h2>Fish in the lake</h2>
+      <div class="stat"><span class="big" id="stock">0</span><span class="sub" id="kline"></span></div>
+      <canvas id="chart"></canvas>
+      <div class="sub" id="totals"></div>
+    </div>
+    <div>
+      <h2>Catch</h2>
+      <table id="board"></table>
+    </div>
+    <div id="hostbox" style="display:none">
+      <button id="resetBtn" class="ghost">Reset the lake</button>
+    </div>
+    <div class="help">
+      Steer with the arrow keys or WASD (up or space for throttle), or press and hold on the lake to steer toward that spot.
+      Your boat catches any fish it passes over, at most about three per second.
+      New fish are born from the fish that remain, fastest when the lake is half full. If the last fish is caught, none come back.
+    </div>
+  </div>
+</div>
+
+<div id="overlay">
+  <div id="joinbox">
+    <h1>Fishing Boats</h1>
+    <div class="sub">A live commons. Everyone fishes the same lake.</div>
+    <label for="nameIn">Your name</label>
+    <input id="nameIn" maxlength="16" autocomplete="off" placeholder="e.g. Ada">
+    <label for="roomIn">Room code</label>
+    <input id="roomIn" maxlength="32" autocomplete="off">
+    <div class="row">
+      <button id="joinBtn">Join with a boat</button>
+      <button id="watchBtn" class="ghost">Watch only</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ---------- Configuration ----------
+const DEFAULT_SERVER = "wss://fishing-boats.jajohns.workers.dev";
+const params = new URLSearchParams(location.search);
+const SERVER = params.get("server") || DEFAULT_SERVER;
+const IS_HOST = params.get("host") === "1";
+
+// ---------- State ----------
+let ws = null, myId = null, spectator = false, joined = false, wantJoin = null;
+let world = { W: 1600, H: 1000, K: 160, R: 0.12 };
+let roster = new Map();          // id -> {name, hue}
+let snaps = [];                  // recent state frames with receive times
+let stockHistory = [];                // stock history, one point per second
+let latest = null;
+
+const $ = (id) => document.getElementById(id);
+const lake = $("lake"), lctx = lake.getContext("2d");
+const chart = $("chart"), cctx = chart.getContext("2d");
+
+$("roomIn").value = (params.get("room") || "lake").toLowerCase();
+$("nameIn").value = localStorage.getItem("fb_name") || "";
+if (IS_HOST) $("hostbox").style.display = "block";
+
+// ---------- Networking ----------
+function connect() {
+  const room = encodeURIComponent($("roomIn").value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "") || "lake");
+  setStatus("Connecting...");
+  ws = new WebSocket(SERVER.replace(/\/$/, "") + "/room/" + room);
+  ws.onopen = () => {
+    ws.send(JSON.stringify(wantJoin));
+  };
+  ws.onmessage = (ev) => {
+    const m = JSON.parse(ev.data);
+    if (m.t === "welcome") {
+      myId = m.id; joined = true;
+      world = { W: m.W, H: m.H, K: m.K, R: m.R };
+      stockHistory = m.history.slice();
+      $("kline").textContent = "of a maximum of " + world.K;
+      resize();
+      setStatus("Room " + decodeURIComponent(room) + (spectator ? " (watching)" : ""));
+    } else if (m.t === "roster") {
+      roster = new Map(m.p.map(([id, name, hue]) => [id, { name, hue }]));
+    } else if (m.t === "s") {
+      if (!joined) return;
+      m.recv = performance.now();
+      snaps.push(m);
+      while (snaps.length > 6) snaps.shift();
+      latest = m;
+      if (m.hp !== undefined) { stockHistory.push(m.hp); if (stockHistory.length > 900) stockHistory.shift(); }
+    } else if (m.t === "reset") {
+      stockHistory = m.history.slice();
+      flash("The lake was reset.");
+    } else if (m.t === "full") {
+      flash("This room is full.");
+    }
+  };
+  ws.onclose = () => {
+    joined = false;
+    setStatus("Disconnected. Reconnecting...");
+    setTimeout(connect, 1500);
+  };
+}
+
+let statusBase = "";
+function setStatus(s) {
+  statusBase = s;
+  const n = roster.size;
+  $("status").textContent = s + (joined ? " · " + n + " boat" + (n === 1 ? "" : "s") : "");
+}
+
+function flash(text) {
+  const b = $("banner");
+  b.textContent = text; b.style.display = "block";
+  clearTimeout(flash.t); flash.t = setTimeout(() => (b.style.display = "none"), 2500);
+}
+
+function start(asSpectator) {
+  spectator = asSpectator;
+  const name = $("nameIn").value.trim() || "Boat";
+  localStorage.setItem("fb_name", name);
+  const room = $("roomIn").value.trim().toLowerCase() || "lake";
+  params.set("room", room);
+  window.history.replaceState(null, "", "?" + params.toString());
+  wantJoin = { t: "join", name, spectate: asSpectator };
+  $("overlay").style.display = "none";
+  connect();
+}
+$("joinBtn").onclick = () => start(false);
+$("watchBtn").onclick = () => start(true);
+$("nameIn").addEventListener("keydown", (e) => { if (e.key === "Enter") start(false); });
+$("resetBtn").onclick = () => { if (ws && ws.readyState === 1 && confirm("Reset the lake for everyone?")) ws.send(JSON.stringify({ t: "reset" })); };
+
+// ---------- Input ----------
+const keys = new Set();
+addEventListener("keydown", (e) => {
+  if (document.activeElement && document.activeElement.tagName === "INPUT") return;
+  if (["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"," "].includes(e.key)) e.preventDefault();
+  keys.add(e.key.toLowerCase());
+});
+addEventListener("keyup", (e) => keys.delete(e.key.toLowerCase()));
+addEventListener("blur", () => keys.clear());
+
+let pointer = null; // world coordinates of a held pointer
+lake.addEventListener("pointerdown", (e) => { lake.setPointerCapture(e.pointerId); pointer = toWorld(e); });
+lake.addEventListener("pointermove", (e) => { if (pointer) pointer = toWorld(e); });
+const endPointer = () => (pointer = null);
+lake.addEventListener("pointerup", endPointer);
+lake.addEventListener("pointercancel", endPointer);
+
+let lastSent = "", lastSendTime = 0;
+function sendInput(myBoat) {
+  if (!joined || spectator || !ws || ws.readyState !== 1) return;
+  let turn = 0, thrust = 0;
+  const k = (a) => keys.has(a);
+  if (k("arrowleft") || k("a")) turn -= 1;
+  if (k("arrowright") || k("d")) turn += 1;
+  if (k("arrowup") || k("w") || k(" ")) thrust = 1;
+  if (pointer && myBoat) {
+    const want = Math.atan2(pointer.y - myBoat.y, pointer.x - myBoat.x);
+    let diff = want - myBoat.a;
+    diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+    turn = Math.max(-1, Math.min(1, diff * 2.5));
+    const dist = Math.hypot(pointer.x - myBoat.x, pointer.y - myBoat.y);
+    thrust = dist > 25 && Math.abs(diff) < 2.2 ? 1 : 0;
+  }
+  const s = Math.round(turn * 10) / 10 + "," + thrust;
+  const now = performance.now();
+  if (s !== lastSent && now - lastSendTime > 45) {
+    ws.send(JSON.stringify({ t: "in", turn: Math.round(turn * 10) / 10, thrust }));
+    lastSent = s; lastSendTime = now;
+  }
+}
+
+// ---------- Layout ----------
+// On portrait screens the lake is drawn turned 90 degrees so it fills the phone.
+let scale = 1, dpr = 1, rotated = false, vis = 1;
+function resize() {
+  const st = $("stage");
+  const aw = st.clientWidth - 16, ah = st.clientHeight - 16;
+  rotated = ah > aw * 1.05;
+  const vw = rotated ? world.H : world.W, vh = rotated ? world.W : world.H;
+  scale = Math.max(0.1, Math.min(aw / vw, ah / vh));
+  vis = Math.max(1, 0.55 / scale); // draw boats and labels larger when the lake is tiny
+  dpr = window.devicePixelRatio || 1;
+  lake.style.width = vw * scale + "px";
+  lake.style.height = vh * scale + "px";
+  lake.width = Math.round(vw * scale * dpr);
+  lake.height = Math.round(vh * scale * dpr);
+  const cw = chart.clientWidth, ch = chart.clientHeight;
+  chart.width = Math.round(cw * dpr); chart.height = Math.round(ch * dpr);
+}
+addEventListener("resize", resize);
+function toWorld(e) {
+  const r = lake.getBoundingClientRect();
+  const X = (e.clientX - r.left) / scale, Y = (e.clientY - r.top) / scale;
+  return rotated ? { x: Y, y: world.H - X } : { x: X, y: Y };
+}
+function toScreen(x, y) { // CSS pixels within the canvas
+  return rotated ? [(world.H - y) * scale, x * scale] : [x * scale, y * scale];
+}
+function worldTransform(c) {
+  const s = dpr * scale;
+  if (rotated) c.setTransform(0, s, -s, 0, world.H * s, 0);
+  else c.setTransform(s, 0, 0, s, 0, 0);
+}
+
+// ---------- Interpolation ----------
+const DELAY = 100; // ms behind the newest frame, so we always have two frames to blend
+function boatsAt(renderTime) {
+  if (snaps.length === 0) return [];
+  let a = snaps[0], b = snaps[snaps.length - 1];
+  for (let i = 0; i < snaps.length - 1; i++) {
+    if (snaps[i].recv <= renderTime && snaps[i + 1].recv >= renderTime) { a = snaps[i]; b = snaps[i + 1]; break; }
+  }
+  if (renderTime >= b.recv) a = b;
+  const span = b.recv - a.recv;
+  const u = span > 0 ? Math.max(0, Math.min(1, (renderTime - a.recv) / span)) : 1;
+  const prev = new Map(a.b.map((x) => [x[0], x]));
+  return b.b.map(([id, x, y, ang, caught]) => {
+    const p = prev.get(id);
+    if (!p) return { id, x, y, a: ang, caught };
+    let da = ang - p[3]; da = Math.atan2(Math.sin(da), Math.cos(da));
+    return { id, x: p[1] + (x - p[1]) * u, y: p[2] + (y - p[2]) * u, a: p[3] + da * u, caught };
+  });
+}
+
+// ---------- Drawing ----------
+function drawLake(boats) {
+  const c = lctx;
+  worldTransform(c);
+  c.fillStyle = "#eaf3f8";
+  c.fillRect(0, 0, world.W, world.H);
+  // faint grid for a sense of motion
+  c.strokeStyle = "rgba(31,111,139,0.06)"; c.lineWidth = 1 / scale;
+  for (let x = 100; x < world.W; x += 100) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, world.H); c.stroke(); }
+  for (let y = 100; y < world.H; y += 100) { c.beginPath(); c.moveTo(0, y); c.lineTo(world.W, y); c.stroke(); }
+  c.strokeStyle = "#9fbccb"; c.lineWidth = 4; c.strokeRect(2, 2, world.W - 4, world.H - 4);
+
+  // fish
+  if (latest) {
+    const f = latest.f;
+    c.fillStyle = "#2f7d6d";
+    for (let i = 0; i < f.length; i += 2) {
+      c.beginPath(); c.ellipse(f[i], f[i + 1], 6 * Math.min(vis, 1.6), 3.5 * Math.min(vis, 1.6), 0, 0, Math.PI * 2); c.fill();
+    }
+  }
+
+  // boats
+  for (const b of boats) {
+    const info = roster.get(b.id) || { name: "?", hue: 200 };
+    const mine = b.id === myId;
+    if (mine) {
+      c.strokeStyle = "rgba(31,111,139,0.35)"; c.lineWidth = 2; c.setLineDash([5, 5]);
+      c.beginPath(); c.arc(b.x, b.y, 22, 0, Math.PI * 2); c.stroke(); c.setLineDash([]);
+    }
+    c.save(); c.translate(b.x, b.y); c.rotate(b.a); c.scale(vis, vis);
+    c.fillStyle = `hsl(${info.hue}, 65%, 48%)`;
+    c.strokeStyle = mine ? "#111" : "rgba(0,0,0,0.35)"; c.lineWidth = mine ? 2.5 : 1.2;
+    c.beginPath(); c.moveTo(20, 0); c.lineTo(4, 9); c.lineTo(-14, 8); c.lineTo(-14, -8); c.lineTo(4, -9); c.closePath();
+    c.fill(); c.stroke();
+    c.restore();
+  }
+  // labels in screen space so they stay upright and inside the lake
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const cssW = lake.width / dpr;
+  for (const b of boats) {
+    const info = roster.get(b.id) || { name: "?" };
+    const mine = b.id === myId;
+    const [sx, sy] = toScreen(b.x, b.y);
+    const fs = Math.max(11, Math.min(15, 15 * scale * 1.4));
+    c.font = `${mine ? 600 : 400} ${fs}px 'Source Sans 3', sans-serif`;
+    const text = info.name + " · " + b.caught;
+    const tw = c.measureText(text).width;
+    const lx = Math.max(tw / 2 + 2, Math.min(cssW - tw / 2 - 2, sx));
+    const off = 14 * vis * scale + fs * 0.6 + 4;
+    const ly = sy - off < fs ? sy + off + fs * 0.6 : sy - off;
+    c.textAlign = "center"; c.fillStyle = "#1f2a33";
+    c.fillText(text, lx, ly);
+  }
+  worldTransform(c);
+
+  if (pointer && !spectator) {
+    c.strokeStyle = "rgba(31,42,51,0.4)"; c.lineWidth = 2;
+    c.beginPath(); c.arc(pointer.x, pointer.y, 10, 0, Math.PI * 2); c.stroke();
+  }
+}
+
+function drawChart() {
+  const c = cctx, w = chart.width, h = chart.height;
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.clearRect(0, 0, w, h);
+  const K = world.K, pad = 4 * dpr;
+  const y = (v) => h - pad - (v / K) * (h - 2 * pad);
+  // K and K/2 reference lines
+  c.strokeStyle = "#d5dde3"; c.lineWidth = dpr; c.setLineDash([]);
+  c.beginPath(); c.moveTo(0, y(K)); c.lineTo(w, y(K)); c.stroke();
+  c.setLineDash([4 * dpr, 4 * dpr]); c.strokeStyle = "#c08a2a";
+  c.beginPath(); c.moveTo(0, y(K / 2)); c.lineTo(w, y(K / 2)); c.stroke(); c.setLineDash([]);
+  c.fillStyle = "#c08a2a"; c.font = `${11 * dpr}px 'Source Sans 3', sans-serif`; c.textAlign = "right";
+  c.fillText("K/2: fastest regrowth", w - 2 * dpr, y(K / 2) - 3 * dpr);
+  if (stockHistory.length < 2) return;
+  const n = Math.max(stockHistory.length, 120);
+  c.strokeStyle = "#1f6f8b"; c.lineWidth = 2 * dpr;
+  c.beginPath();
+  stockHistory.forEach((v, i) => {
+    const px = (i / (n - 1)) * w;
+    i ? c.lineTo(px, y(v)) : c.moveTo(px, y(v));
+  });
+  c.stroke();
+}
+
+let lastBoard = "";
+function updatePanel() {
+  if (!latest) return;
+  $("stock").textContent = latest.f.length / 2;
+  const mins = Math.floor(latest.time / 60), secs = Math.floor(latest.time % 60);
+  const n = latest.f.length / 2;
+  const sustainable = (world.R * n * (1 - n / world.K) * 60).toFixed(0);
+  $("totals").textContent = `Caught so far: ${latest.total} · Time ${mins}:${String(secs).padStart(2, "0")} · The lake can replace about ${sustainable} fish/min at this stock`;
+  const rows = latest.b.slice().sort((p, q) => q[4] - p[4]).slice(0, 15).map(([id, , , , caught]) => {
+    const info = roster.get(id) || { name: "?", hue: 0 };
+    const name = info.name.replace(/[<>&]/g, "");
+    return `<tr class="${id === myId ? "me" : ""}"><td><span class="swatch" style="background:hsl(${info.hue},65%,48%)"></span>${name}</td><td class="n">${caught}</td></tr>`;
+  }).join("");
+  if (rows !== lastBoard) { $("board").innerHTML = rows; lastBoard = rows; }
+  setStatus(statusBase);
+}
+
+function frame() {
+  const boats = boatsAt(performance.now() - DELAY);
+  const mine = latest ? latest.b.find((b) => b[0] === myId) : null;
+  sendInput(mine ? { x: mine[1], y: mine[2], a: mine[3] } : null);
+  drawLake(boats);
+  drawChart();
+  updatePanel();
+  requestAnimationFrame(frame);
+}
+resize();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

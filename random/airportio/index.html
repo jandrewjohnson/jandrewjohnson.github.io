@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#2f8cf0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Airportio</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <header id="hud">
+    <div class="pill"><i class="coin"></i><b id="moneyVal">0</b></div>
+    <div class="pill income"><small>INCOME / MIN</small><span><i class="coin"></i><b id="incomeVal">0</b></span></div>
+    <button id="layerBtn" class="round" aria-label="Overlays">▦</button>
+    <button id="menuBtn" class="round" aria-label="Settings">⚙</button>
+  </header>
+
+  <label id="ads"><b>Advertising</b><input type="range" id="adsDial" min="0" max="100" step="1"><span id="adsVal"></span></label>
+
+  <div id="goal"></div>
+
+  <div id="hint" hidden></div>
+  <div id="toast" hidden></div>
+  <div id="legend" hidden></div>
+  <div id="opts" hidden></div>
+
+  <footer id="bottom">
+    <nav id="bar"></nav>
+    <section id="panel" hidden></section>
+  </footer>
+
+  <div id="sheet" class="overlay" hidden>
+    <div class="card">
+      <div class="cardHead"><h2>Upgrades</h2><button class="round" data-close>×</button></div>
+      <div id="upgList"></div>
+    </div>
+  </div>
+
+  <div id="modal" class="overlay center" hidden>
+    <div class="card small">
+      <h2 id="modalTitle"></h2>
+      <p id="modalText"></p>
+      <div id="modalBtns" class="row"></div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
